@@ -124,7 +124,7 @@
                     <span id="depRange" class="hidden">de <input id="depLo" type="number" min="0" max="100" step="0.5" value="0" class="sel w-16"> à <input id="depHi" type="number" min="0" max="100" step="0.5" value="5" class="sel w-16"> BB</span>
                 </div>
                 <div id="depChips" class="flex flex-wrap gap-1 mt-1"><button data-sig="all" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">Toutes</button><button data-sig="0-5" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">0–5</button><button data-sig="4-10" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">4–10</button><button data-sig="5-8" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">5–8</button><button data-sig="8-12" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">8–12</button><button data-sig="12-16" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">12–16</button><button data-sig="16-20" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">16–20</button><button data-sig="20-25" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">20–25</button><button data-sig="25.5-100" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-700 text-slate-200">25+</button></div>
-                <div id="depInfo" class="text-[10px] text-slate-500 mt-1"></div><div class="text-[10px] text-amber-300/80 mt-1">Chartes préflop jusqu'à 16 BB : au-delà de 17 BB, tes décisions ne sont pas jugées (chartes 20–25 BB en préparation).</div>
+                <div id="depInfo" class="text-[10px] text-slate-500 mt-1"></div><div class="text-[10px] text-amber-300/80 mt-1">Au-delà de la profondeur couverte par les chartes (16 BB pour l'instant), tes décisions ne sont pas jugées. Tu peux importer tes ranges dans Travailler › Préflop & ranges.</div>
             </div>
             <div id="loading" class="hidden flex items-center gap-3 px-4">
                 <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-indigo-400"></div>
@@ -17121,12 +17121,37 @@ try {
 <script>
 /* ===== VERSION LITE : écrans gardés, le reste masqué ===== */
 (function () {
-  try { const _pcL = pfChart; pfChart = function (fmt, S, id) { if (S > 17) { const acts = PF_ACTS[id] || [], P = {}; acts.forEach(a => P[a] = new Float64Array(169).fill(acts.length ? 1 / acts.length : 0)); return { P, src: 'aucune charte', exact: false, deep: true }; } return _pcL.apply(this, arguments); }; window.pfChart = pfChart; } catch (e) { console.error('lite deep', e); }
-  try { const _tpL = trPool, _tpM = new WeakMap(); trPool = function () { const r = _tpL.apply(this, arguments); if (!Array.isArray(r)) return r; let f = _tpM.get(r); if (!f) { f = r.filter(s => !(s && s.model === 'pf' && s.S > 17)); _tpM.set(r, f); } return f; }; window.trPool = trPool; } catch (e) { console.error('lite trPool', e); }
+  // profondeur max couverte par une charte (chartes de l'app ou ranges importées) : au-delà, pas de jugement
+  const _ldC = new Map(); let _ldR = null;
+  function liteMax(fmt, id) { const A = pfRef(); if (A !== _ldR) { _ldR = A; _ldC.clear(); } const key = fmt + '|' + id; if (_ldC.has(key)) return _ldC.get(key);
+    const f = R => R ? Object.keys(R.S).map(Number).filter(x => R.S[x][id]) : []; let av = f(A[fmt]); if (!av.length && fmt === 'BvB') av = f(A.HU);
+    const m = av.length ? Math.max(...av) : 0; _ldC.set(key, m); return m; }
+  window.liteMax = liteMax;
+  try { const _pcL = pfChart; pfChart = function (fmt, S, id) { const m = liteMax(fmt, id); if (m && S > m + 1.5) { const acts = PF_ACTS[id] || [], P = {}; acts.forEach(a => P[a] = new Float64Array(169).fill(acts.length ? 1 / acts.length : 0)); return { P, src: 'aucune charte', exact: false, deep: true }; } return _pcL.apply(this, arguments); }; window.pfChart = pfChart; } catch (e) { console.error('lite deep', e); }
+  try { const _tpL = trPool, _tpM = new WeakMap(); trPool = function () { const r = _tpL.apply(this, arguments); if (!Array.isArray(r)) return r; const R = pfRef(); let c = _tpM.get(r); if (!c || c.R !== R) { c = { R, f: r.filter(s => { if (!s || s.model !== 'pf' || !s.pfx) return true; let node = s.pfx.sit; try { if (PF_SIT[node] && PF_SIT[node].node) node = PF_SIT[node].node; } catch (e) { } const fm = s.pfx.fmtK === '3W' ? '3M' : s.pfx.fmtK; let m = liteMax(fm, node); if (!m) { const A = pfRef(), R = A[fm] || A.HU; m = R ? Math.max(...Object.keys(R.S).map(Number)) : 0; } return !m || s.S <= m + 1.5; }) }; _tpM.set(r, c); } return c.f; }; window.trPool = trPool; } catch (e) { console.error('lite trPool', e); }
+  // ---- carte « Mes ranges » dans Préflop & ranges ----
+  const LR_FMT = [['HU', 'Heads-up'], ['3M', '3-way'], ['BvB', 'Blind vs blind (BTN fold)']];
+  function lrMine() { try { return LR_FMT.filter(([k]) => PF_TXT[k] && PF_CSV0[k] && PF_TXT[k] !== PF_CSV0[k]).map(([, l]) => l); } catch (e) { return []; } }
+  function lrDl(k) { const t = PF_TXT[k]; if (!t) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8' })); a.download = 'ranges_' + (k === '3M' ? '3way' : k) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  window.lrDl = lrDl;
+  function lrCard() { const host = document.getElementById('tab-pf'); if (!host) return; let c = document.getElementById('lrCard'); if (!c) { c = document.createElement('div'); c.id = 'lrCard'; c.className = 'pc mb-4'; host.insertBefore(c, host.firstChild); }
+    const mine = lrMine(); let info = ''; try { info = pfRefInfo(); } catch (e) { }
+    c.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-1"><div class="h3t !mb-0">📥 Mes ranges</div><span class="text-xs px-2 py-0.5 rounded-lg ${mine.length ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200'}">${mine.length ? 'Référence : tes ranges (' + mine.join(', ') + ')' : 'Référence : chartes de l\'app'}</span></div>
+      <p class="text-xs text-slate-400 mb-3">Mets tes propres ranges comme référence : Leak Finder, spot par spot, erreurs et entraînement se comparent alors à elles. 1) Télécharge un modèle : une ligne par profondeur, et pour chaque situation et action un pourcentage et une range au format texte (AKs, QQ:0.5…, comme Flopzilla ou GTO Wizard). 2) Modifie-le dans Excel ou Google Sheets et ajoute tes profondeurs (20bb, 25bb…). 3) Enregistre en CSV et importe-le.</p>
+      <div class="flex flex-wrap gap-2">${LR_FMT.map(([k, l]) => `<button onclick="lrDl('${k}')" class="px-3 min-h-[40px] rounded-lg bg-slate-800 text-slate-100 text-xs font-semibold">⬇ Modèle ${l}</button>`).join('')}
+      <label class="px-3 min-h-[40px] rounded-lg bg-indigo-600 text-white text-xs font-bold inline-flex items-center cursor-pointer">📥 Importer mes ranges (CSV)<input data-pfimp type="file" accept=".csv,.txt" multiple class="hidden"></label>
+      <button data-pfx="csv0" class="px-3 min-h-[40px] rounded-lg bg-slate-800 text-slate-300 text-xs">↺ Revenir aux chartes de l'app</button></div>
+      <p class="text-[11px] text-slate-500 mt-2">${info}</p><p class="text-[11px] text-amber-300/80 mt-1">Au-delà de la plus grande profondeur couverte (+1,5 BB), tes décisions ne sont pas jugées.</p>`; }
+  window.lrCard = lrCard;
+  try { const _st2 = showTab; showTab = function (t) { const r = _st2.apply(this, arguments); if (t === 'pf') setTimeout(lrCard, 50); return r; }; window.showTab = showTab; } catch (e) { }
+  function lrRefresh() { try { _chP = null; } catch (e) { } try { trPoolC = null; } catch (e) { } try { profCache = null; _dH = null; } catch (e) { } lrCard(); try { if (playerSelect.value) triggerAnalysis(); } catch (e) { } }
+  window.lrRefresh = lrRefresh;
+  document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && 'pfimp' in t.dataset) setTimeout(lrRefresh, 1500); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pfx="csv0"]'); if (b) setTimeout(lrRefresh, 300); });
   const KEEP = ['hud', 'auto', 'spins', 'hands', 'lfx', 'leaks', 'field', 'plan', 'vh', 'pf', 'train'];
   const ALL = [...document.querySelectorAll('section[id^="tab-"]')].map(e => e.id.slice(4));
   const OFF = ALL.filter(t => !KEEP.includes(t));
-  document.head.insertAdjacentHTML('beforeend', '<style>' + OFF.map(t => `.tab-btn[data-tab="${t}"],#tab-${t}`).join(',') + ',#uxPend,#uxPins,[data-uxlab],#navExp,.tr-hub[data-hub="arcade"],.tr-hub[data-hub="coach"],#trArc,#trCoach,#nvBox{display:none!important}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>' + OFF.map(t => `.tab-btn[data-tab="${t}"],#tab-${t}`).join(',') + ',#uxPend,#uxPins,[data-uxlab],#navExp,.tr-hub[data-hub="arcade"],.tr-hub[data-hub="coach"],#trArc,#trCoach,#nvBox,#gdBtn,#gdPanel{display:none!important}</style>');
   try { const _st = showTab; showTab = function (t) { if (OFF.includes(t)) { try { arcToast('Pas disponible dans la version Lite'); } catch (e) { } return; } return _st.apply(this, arguments); }; window.showTab = showTab; } catch (e) { console.error('lite showTab', e); }
   try { const _us = uxScreens; uxScreens = function () { return _us.apply(this, arguments).filter(s => !String(s.k).startsWith('lab:') && KEEP.includes(String(s.k))); }; } catch (e) { }
   try { UX_PINS.length = 0; } catch (e) { }
