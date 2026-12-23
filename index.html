@@ -4815,7 +4815,7 @@
             const set = (id, lab, hint, tabs) => { const g = NAV.find(x => x.id === id); if (g) { g.lab = lab; g.hint = hint; g.tabs.length = 0; tabs.forEach(t => g.tabs.push(t)); } };
             set('home', '🏠 Accueil', 'Ta situation en un coup d\'œil', ['hud', 'auto']); set('res', '📈 Mes résultats', 'Résultats, progression, leaks et mains', ['spins', 'evo', 'leaks', 'hands']);
             set('opp', '🕵️ Adversaires', 'Qui tu affrontes et comment les exploiter', ['field', 'plan', 'sim']); set('learn', '🎓 S\'entraîner & étudier', 'Entraînement, arcade, coach, théorie', ['train', 'pf', 'gpost']);
-            Object.assign(NAV_TAB, { auto: ['⚡ Analyse 3 min', 'Top 5 leaks, coût, mains clés, exercice · 🕐 Après-session · ⚖️ Forces & faiblesses'], hud: ['📊 Tableau de bord', 'Stats, résultats, stats 3-way ⟷ HU et synthèse des fréquences'], field: ['🌡️ Field & profils', 'Stats du field, tags, profils et types de joueurs'], pf: ['⚡ Préflop & ranges', 'Push/fold par profondeur, ranges 3-way, guides et ranges observées'], gpost: ['📐 GTO postflop', 'Postflop 3-way ou heads-up : toi vs field vs solveur'], train: ['🎓 S\'entraîner', 'Révisions du jour, table virtuelle et ranges'] });
+            Object.assign(NAV_TAB, { auto: ['⚡ Analyse 3 min', 'Top 5 leaks, coût, mains clés, exercice · 🕐 Après-session · ⚖️ Forces & faiblesses'], hud: ['📊 Tableau de bord', 'Stats, résultats, stats 3-way ⟷ HU et synthèse des fréquences'], field: ['🌡️ Field & profils', 'Stats du field, tags, profils et types de joueurs'], pf: ['⚡ Préflop & ranges', 'Push/fold par profondeur, ranges 3-way, guides et ranges observées'], gpost: ['📐 GTO postflop', 'Postflop 3-way ou heads-up : toi vs field vs solveur'], train: ['🎓 S\'entraîner', 'Révisions du jour, table virtuelle, arcade et coach'] });
             document.querySelectorAll('.tab-btn').forEach(b => { const n = NAV_TAB[b.dataset.tab]; if (n) { b.textContent = n[0]; b.title = n[1]; } });
             const bar = $('grpBar'); if (bar) bar.querySelectorAll('.grp-btn').forEach(b => { const g = NAV.find(x => x.id === b.dataset.grp); if (g) { b.textContent = g.lab; b.title = g.hint; } });
             const sb = $('subBar'); NAV.forEach(g => g.tabs.forEach(t => { const e = document.querySelector('.tab-btn[data-tab="' + t + '"]'); if (e) sb.appendChild(e); }));
@@ -5434,7 +5434,7 @@
             field: ['La température du field : stats moyennes, tags, profils.', 'Une fois par mois, ou si le field semble changer.', 'Les écarts du field à l\'équilibre sont tes sources de profit.'],
             plan: ['La stratégie contre un profil ou un joueur, et la note HM3 à copier.', 'Avant une session, contre les réguliers que tu croises souvent.', 'Copie la note HM3 dans la note du joueur : tu l\'as sous les yeux en jeu.'],
             sim: ['Le simulateur : place des adversaires aux sièges et vois ta meilleure réponse, avec Coach et Labo.', 'Pour préparer un adversaire précis ou tester une idée.', 'Reste en mode Simple. Passe en Avancé ou Labo seulement pour une question précise.'],
-            train: ['L\'entraînement : révisions de tes erreurs, table virtuelle et ranges.', 'Tous les jours, 10 minutes suffisent.', 'Fais d\'abord « Révisions du jour » : tes vraies erreurs reviennent à 1, 3, 7 puis 14 jours jusqu\'à être acquises.'],
+            train: ['L\'entraînement : révisions de tes erreurs, table virtuelle, arcade et coach.', 'Tous les jours, 10 minutes suffisent.', 'Fais d\'abord « Révisions du jour » : tes vraies erreurs reviennent à 1, 3, 7 puis 14 jours jusqu\'à être acquises.'],
             pf: ['Tes push/fold comparés au field, et les ranges 3-way de référence (tes CSV).', 'Pour étudier une profondeur précise.', 'Le jeu sous 10 BB décide l\'essentiel de ton résultat en Spin.'],
             gpost: ['Postflop : toi, le field et le solveur, en 3-way et en HU.', 'Quand ton préflop est propre et que tu veux aller plus loin.', 'Concentre-toi sur les spots fréquents : c-bet, défense vs c-bet, limp-pot.']
         };
@@ -15099,7 +15099,7 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
             Object.entries(C).forEach(([fmt, M]) => Object.entries(M).forEach(([id, St]) => { if (ref === 'gto') { if (fmt === '3M' || !['O', 'B_AI'].includes(id)) return; St = [15, 13, 11, 9, 7, 5, 3]; }
                 const acts = PF_ACTS[id].filter(a => a !== 'fold' && a !== 'check'); acts.forEach(a => { const ok = St.filter(Sx => { const R = rxRef(fmt, id, Sx, ref); if (!R || !R.acts.includes(a)) return false; for (let i = 0; i < 169; i++) if (R.P[a][i] >= .5 && R.reach[i] >= .05) return true; return false; }); if (ok.length >= 3) out.push({ fmt, id, a, St: ok.slice().sort((x, y) => y - x), ref }); }); }));
             const pri = a => a === 'shove' ? 0 : a === 'call' ? 1 : 2; out.sort((x, y) => pri(x.a) - pri(y.a)); _simSpC[ref] = { R: R0, v: out }; return out; }
-        function simSet(sp, Sx) { const R = rxRef(sp.fmt, sp.id, Sx, sp.ref), s = new Set(); if (!R) return s; for (let i = 0; i < 169; i++) if (R.reach[i] >= .05 && R.P[sp.a] && R.P[sp.a][i] >= .5) s.add(i); return s; }
+        function simSetR(sp, Sx) { const R = rxRef(sp.fmt, sp.id, Sx, sp.ref), s = new Set(); if (!R) return s; for (let i = 0; i < 169; i++) if (R.reach[i] >= .05 && R.P[sp.a] && R.P[sp.a][i] >= .5) s.add(i); return s; }
         const simSpLab = sp => `${rxSpotLab(sp.fmt, sp.id)} · ${rxAL(sp.id, sp.a)}`;
         const simKey = sp => `${sp.ref}|${sp.fmt}|${sp.id}|${sp.a}`;
         // ---------- fenêtre plein écran ----------
@@ -15118,7 +15118,7 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
                 ${why ? '<div class="text-sm text-amber-300">Aucun spot de cette référence n\'a au moins 3 tapis différents.</div>' : `<select data-simsp class="sel w-full min-h-[48px] text-sm">${L.map((x, i) => `<option value="${i}" ${g.sp && simKey(x) === simKey(g.sp) ? 'selected' : ''}>${esc(simSpLab(x))} · ${x.St.join(' / ')} BB${SIMREC[g.kind + '|' + simKey(x)] ? ' · record ' + SIMREC[g.kind + '|' + simKey(x)] : ''}</option>`).join('')}</select>`}` : ''}
                 ${extra || ''}<button data-simgo class="w-full min-h-[60px] rounded-2xl bg-indigo-600 text-white text-lg font-black ${why ? 'opacity-40 pointer-events-none' : ''}">▶ Jouer</button></div>`; }
         // ========== 1. SIMON DU TAPIS ==========
-        function simTapisStart() { const g = S.g, sp0 = g.sp, St = [], sets = []; sp0.St.forEach(Sx => { const z = simSet(sp0, Sx), p = sets[sets.length - 1]; if (p && p.size === z.size && [...z].every(i => p.has(i))) return; St.push(Sx); sets.push(z); }); g.sp = { ...sp0, St }; g.sets = sets; Object.assign(g, { li: 0, lives: 3, score: 0, phase: 'show', picked: new Set(), wrong: null, lit: new Map(), miss: null, msg: '' }); simPaint(); simTapisShow(); }
+        function simTapisStart() { const g = S.g, sp0 = g.sp, St = [], sets = []; sp0.St.forEach(Sx => { const z = simSetR(sp0, Sx), p = sets[sets.length - 1]; if (p && p.size === z.size && [...z].every(i => p.has(i))) return; St.push(Sx); sets.push(z); }); g.sp = { ...sp0, St }; g.sets = sets; Object.assign(g, { li: 0, lives: 3, score: 0, phase: 'show', picked: new Set(), wrong: null, lit: new Map(), miss: null, msg: '' }); simPaint(); simTapisShow(); }
         async function simTapisShow() { const g = S.g, tok = ++S.tok, cur = g.sets[g.li], prev = g.li ? g.sets[g.li - 1] : new Set(), inn = [...cur].filter(i => !prev.has(i)).sort((a, b) => r3W(a) - r3W(b) || a - b), out = [...prev].filter(i => !cur.has(i));
             g.phase = 'show'; g.picked = new Set(); g.miss = null; g.lit = new Map(); g.msg = `À <b>${g.sp.St[g.li]} BB</b> : ${inn.length} main${inn.length > 1 ? 's' : ''} entre${inn.length > 1 ? 'nt' : ''}${out.length ? `, ${out.length} sort${out.length > 1 ? 'ent' : ''}` : ''}. Regarde bien…`; simPaint(); await sleep(900);
             const sp = inn.length > 24 ? 230 : inn.length > 12 ? 320 : 420;
@@ -15146,7 +15146,7 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
             g.score += 50 + 10 * g.li; if (g.li + 1 >= g.sets.length) { g.score += 200; return simTapisEnd(true); } sfx.level(); g.li++; simTapisHead(); setTimeout(() => { if (S.g === g) simTapisShow(); }, 700); }
         function simTapisEnd(win) { const g = S.g; S.tok++; g.phase = win ? 'win' : 'over'; g.rec = simRec('tapis|' + simKey(g.sp), g.score); win ? sfx.win() : sfx.lose(); simPaint(); }
         // ========== 2. LE SEUIL ==========
-        function simThr(sp) { const St = [], sets = []; sp.St.slice().sort((a, b) => a - b).forEach(Sx => { const z = simSet(sp, Sx), p = sets[sets.length - 1]; if (p && p.size === z.size && [...z].every(i => p.has(i))) { St[St.length - 1] = Sx; sets[sets.length - 1] = z; return; } St.push(Sx); sets.push(z); }); const out = [];
+        function simThr(sp) { const St = [], sets = []; sp.St.slice().sort((a, b) => a - b).forEach(Sx => { const z = simSetR(sp, Sx), p = sets[sets.length - 1]; if (p && p.size === z.size && [...z].every(i => p.has(i))) { St[St.length - 1] = Sx; sets[sets.length - 1] = z; return; } St.push(Sx); sets.push(z); }); const out = [];
             for (let i = 0; i < 169; i++) { const pl = sets.map(s => s.has(i)); if (!pl.some(Boolean)) { out.push({ i, t: 'jamais' }); continue; } let k = pl.lastIndexOf(true); if (pl.slice(0, k + 1).every(Boolean)) out.push({ i, t: k === St.length - 1 ? 'toujours' : St[k] }); } return { St, L: out }; }
         function simSeuilStart() { const g = S.g, T = simThr(g.sp), mid = T.L.filter(x => typeof x.t === 'number'), ext = T.L.filter(x => typeof x.t !== 'number' && (x.t === 'toujours' || mid.length && Math.random() < .5)), sh = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
             const Q = sh([...sh(mid).slice(0, 8), ...sh(ext).slice(0, 2)]).slice(0, 10); Object.assign(g, { T, Q, k: 0, score: 0, streak: 0, best: 0, ans: null, phase: 'q' }); simSeuilAsk(); }
@@ -15703,9 +15703,9 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
                 const S = Math.max(1, Math.min(25, Math.round(GPS.d))), L = pfChart('HU', S, 'O').P.limp, K = pfChart('HU', S, 'B_L').P.check; let dS = 0, dB = 0, t = 0; for (let i = 0; i < 169; i++) { const f = Math.min(1, w[i] / r3W(i)); dS += r3W(i) * Math.abs(f - L[i]); dB += r3W(i) * Math.abs(f - K[i]); t += r3W(i); } dS /= t; dB /= t;
                 return { role: dB < dS ? 'BB' : 'SB', sure: Math.min(dB, dS) < .15 && Math.abs(dB - dS) > .15, dB, dS }; } catch (e) { return null; } }
         const gpSig = R => R.C.length + '|' + R.acts.join(',') + '|' + R.F.slice(0, 40).join(',') + '|' + R.W.slice(0, 40).join(',');
-        function gpProcess(text, force) { text = String(text || ''); if (!/^\s*Hand\b/m.test(text)) { GPS.msg = { t: 'err', h: 'Ce n\'est pas un tableau main par main de GTO+ (la première ligne doit commencer par « Hand »). Copie le tableau du nœud, pas l\'arbre.' }; return gpPaint(); }
+        function gpProcess(text, force) { text = String(text || ''); if (!/^\s*Hand\b/m.test(text)) { GPS.msg = { t: 'err', h: 'Ce n\'est pas un tableau main par main de GTO+ (la première ligne doit commencer par « Hand »). Copie le tableau du nœud, pas l\'arbre.' }; return gpsPaint(); }
             // lecture provisoire, sur le flop courant
-            const fl0 = GPS.flop || gpFlops()[0]; let r = gtpParse(gpName(['first', 'BB'], 0, fl0), text); if (r.err) { GPS.msg = { t: 'err', h: 'Lecture impossible : ' + esc(r.err) }; return gpPaint(); }
+            const fl0 = GPS.flop || gpFlops()[0]; let r = gtpParse(gpName(['first', 'BB'], 0, fl0), text); if (r.err) { GPS.msg = { t: 'err', h: 'Lecture impossible : ' + esc(r.err) }; return gpsPaint(); }
             let R = r.rec; const notes = [];
             // le flop
             const abs = gpBoardOf(R), list = gpFlops(), RK = 'AKQJT98765432'; let flop = GPS.flop, det = null;
@@ -15713,10 +15713,10 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
             if (abs.length === 3) { const raw = abs.slice().sort((a, b) => RK.indexOf(a[0]) - RK.indexOf(b[0])).join(''); det = list.find(fits) || raw; }
             else { const cand = list.filter(fits); if (flop && fits(flop)) det = flop; else if (cand.length === 1) det = cand[0]; }
             if (det && det !== flop) { notes.push(flop ? `flop reconnu dans le tableau : <b>${rcCards(det.match(/../g).join(' '))}</b> (tu étais sur ${rcCards(flop.match(/../g).join(' '))})` : `flop reconnu : ${rcCards(det.match(/../g).join(' '))}`); flop = det; if (!list.includes(det)) GPS.extra = [...(GPS.extra || []), det]; }
-            if (!det && !force) { GPS.msg = { t: 'err', h: flop ? `Ce tableau ne vient pas du flop ${rcCards(flop.match(/../g).join(' '))} et je ne reconnais pas son flop dans ta liste. Ajoute-le en bas (ex. « Kc9d4h ») ou vérifie le board dans GTO+.` : 'Je n\'arrive pas à reconnaître le flop : choisis-le dans la liste puis recolle.', text }; return gpPaint(); }
-            if (!flop) { GPS.msg = { t: 'err', h: 'Je n\'arrive pas à reconnaître le flop : choisis-le dans la liste puis recolle.' }; return gpPaint(); }
+            if (!det && !force) { GPS.msg = { t: 'err', h: flop ? `Ce tableau ne vient pas du flop ${rcCards(flop.match(/../g).join(' '))} et je ne reconnais pas son flop dans ta liste. Ajoute-le en bas (ex. « Kc9d4h ») ou vérifie le board dans GTO+.` : 'Je n\'arrive pas à reconnaître le flop : choisis-le dans la liste puis recolle.', text }; return gpsPaint(); }
+            if (!flop) { GPS.msg = { t: 'err', h: 'Je n\'arrive pas à reconnaître le flop : choisis-le dans la liste puis recolle.' }; return gpsPaint(); }
             // même tableau que le précédent ?
-            const sig = gpSig(R); if (!force && GPS.last && GPS.last.sig === sig) { GPS.msg = { t: 'err', h: 'C\'est exactement le même tableau que le collage précédent. As-tu bien copié le nouveau nœud dans GTO+ ?', text }; return gpPaint(); }
+            const sig = gpSig(R); if (!force && GPS.last && GPS.last.sig === sig) { GPS.msg = { t: 'err', h: 'C\'est exactement le même tableau que le collage précédent. As-tu bien copié le nouveau nœud dans GTO+ ?', text }; return gpsPaint(); }
             // le nœud, d'après le contenu (pot / à payer)
             const C = gckContent(R), exp = GP_NODES.find(n => gpNK(n) === GPS.node) || GP_NODES[0]; let n = exp, par = 0;
             const sh = GPS.tree === 'HULIMP' ? gpShape(R) : null;
@@ -15725,17 +15725,17 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
                 else if (C.kinds[0] === 'bet') n = sh && sh.sure ? (sh.role === 'BB' ? GP_NODES[1] : GP_NODES[4]) : exp[0] === 'bet' ? exp : GP_NODES[1];
                 else n = sh && sh.sure ? (sh.role === 'BB' ? GP_NODES[0] : GP_NODES[2]) : exp[0] === 'first' || exp[0] === 'x' ? exp : GP_NODES[0];
                 if (gpNK(n) !== gpNK(exp)) notes.push(`d'après le tableau (pot ${simF1(R.pot)}, à payer ${simF1(R.call)}${sh && sh.sure ? `, range de la ${sh.role}` : ''}), c'est <b>${esc(n[2])}</b> et pas « ${esc(exp[2])} » : rangé là`);
-                if (GPS.tree === 'HULIMP' && C.depth != null && Math.abs(C.depth - GPS.d) > .26) { if (!force) { GPS.msg = { t: 'err', h: `Profondeur : tu es sur <b>${GPS.d} BB</b>, mais le tapis du tableau correspond à <b>${simF1(C.depth)} BB</b>. Change la profondeur en haut, ou ouvre le bon solve dans GTO+.`, text, depth: Math.round(C.depth * 2) / 2 }; return gpPaint(); } } }
+                if (GPS.tree === 'HULIMP' && C.depth != null && Math.abs(C.depth - GPS.d) > .26) { if (!force) { GPS.msg = { t: 'err', h: `Profondeur : tu es sur <b>${GPS.d} BB</b>, mais le tapis du tableau correspond à <b>${simF1(C.depth)} BB</b>. Change la profondeur en haut, ou ouvre le bon solve dans GTO+.`, text, depth: Math.round(C.depth * 2) / 2 }; return gpsPaint(); } } }
             else notes.push('pot / à payer absents du bas du tableau : nœud non vérifié (copie bien tout, jusqu\'aux lignes « pot: … »)');
             // relecture définitive avec le bon nom
-            r = gtpParse(gpName(n, par, flop), text); if (r.err) { GPS.msg = { t: 'err', h: 'Lecture impossible : ' + esc(r.err) }; return gpPaint(); } R = r.rec;
+            r = gtpParse(gpName(n, par, flop), text); if (r.err) { GPS.msg = { t: 'err', h: 'Lecture impossible : ' + esc(r.err) }; return gpsPaint(); } R = r.rec;
             const k = gtpNodeK(R) + '|' + flop, prev = GTP[k] || null; GTP[k] = R; gckAfter();
             GPS.undo = { k, prev }; GPS.last = { sig, k }; GPS.flop = flop;
             GPS.msg = { t: 'ok', h: `✅ Enregistré : <b>${GPS.d} BB · ${rcCards(flop.match(/../g).join(' '))} · ${esc(n[2])}</b>${n[0] === 'bet' || n[0] === 'xr' ? ` (${n[0] === 'xr' ? 'à ' + simF1(R.par.to) : simF1(R.par)} BB)` : ''} · ${R.C.length} mains${prev ? ' · remplace l\'ancien' : ''}`, notes, nk: gpNK(n) };
-            sfx && sfx.ok && sfx.ok(); gpNext(); gpsSave(); gpPaint(); }
+            sfx && sfx.ok && sfx.ok(); gpNext(); gpsSave(); gpsPaint(); }
         function gpNext() { const N = GP_NODES.slice(0, 4), L = gpFlops(), miss = f => N.find(n => !gpHas(f, n));
             const m = miss(GPS.flop); if (m) { GPS.node = gpNK(m); return; } const i = L.indexOf(GPS.flop); for (let j = 1; j <= L.length; j++) { const f = L[(i + j) % L.length], mm = miss(f); if (mm) { GPS.flop = f; GPS.node = gpNK(mm); GPS.msg && (GPS.msg.next = f); return; } } }
-        function gpPaint() { const el = document.getElementById('gpModal'); if (!el) return; el.innerHTML = gpHtml(); const ta = document.getElementById('gpTA'); if (ta && window.matchMedia('(pointer:fine)').matches) ta.focus({ preventScroll: true }); }
+        function gpsPaint() { const el = document.getElementById('gpModal'); if (!el) return; el.innerHTML = gpHtml(); const ta = document.getElementById('gpTA'); if (ta && window.matchMedia('(pointer:fine)').matches) ta.focus({ preventScroll: true }); }
         function gpHtml() { const L = gpFlops(); if (!GPS.flop || !L.includes(GPS.flop)) { GPS.flop = L.find(f => GP_NODES.slice(0, 4).some(n => !gpHas(f, n))) || L[0]; }
             const N4 = GP_NODES.slice(0, 4), done = f => N4.filter(n => gpHas(f, n)).length, tot = L.reduce((a, f) => a + done(f), 0), trees = [...new Set(['HULIMP', ...Object.values(GTP).map(R => R.tree).filter(Boolean)])];
             const cur = GP_NODES.find(n => gpNK(n) === GPS.node) || GP_NODES[0], m = GPS.msg, fc = GPS.flop ? GPS.flop.match(/../g).join(' ') : '';
@@ -15755,7 +15755,7 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
                 <div><div class="text-[11px] text-slate-400 mb-1">Tes flops à ${GPS.d} BB (touche pour choisir · orange = en cours)</div><div class="flex flex-wrap gap-1.5">${L.map(chip).join('')}</div>
                     <div class="flex flex-wrap gap-2 mt-2"><input data-gp="addIn" placeholder="Autre flop, ex. Kc9d4h" class="h-11 w-48 rounded-xl bg-slate-900 border border-slate-600 px-2 text-white"><button data-gp="add" class="min-h-[44px] px-3 rounded-xl bg-slate-700 text-white text-sm font-bold">Ajouter</button><button data-gp="zip" class="min-h-[44px] px-3 rounded-xl bg-slate-700 text-white text-sm font-bold ml-auto">⬇ Télécharger ces solves (.zip)</button></div></div>
                 <div class="text-[11px] text-slate-500">L'app reconnaît le flop (les cartes du board ne figurent dans aucune main du tableau) et le nœud (pot et montant à payer en bas du tableau), vérifie la profondeur, puis passe au nœud manquant suivant. Copie tout le tableau, jusqu'aux lignes « pot: », « stack: », « to call: ». Le .zip contient des fichiers .txt bien nommés, réimportables.</div></div>`; }
-        function gpOpen() { let el = document.getElementById('gpModal'); if (!el) { el = document.createElement('div'); el.id = 'gpModal'; el.className = 'fixed inset-0 z-[96] bg-slate-950 overflow-y-auto'; document.body.appendChild(el); } GPS.msg = null; gpPaint(); }
+        function gpsOpen() { let el = document.getElementById('gpModal'); if (!el) { el = document.createElement('div'); el.id = 'gpModal'; el.className = 'fixed inset-0 z-[96] bg-slate-950 overflow-y-auto'; document.body.appendChild(el); } GPS.msg = null; gpsPaint(); }
         function gpClose() { const el = document.getElementById('gpModal'); if (el) el.remove(); try { labRender(); } catch (e) { } }
         // .zip sans compression (format « stored »), fichiers recomposés au format GTO+ (réimportables)
         function gpTxt(R) { const n = R.acts.length, d = v => String(v).replace('.', ','), H = ['Hand', '', 'Equity', '', 'Combos (total)', ...R.acts, '', 'Percentage', ...R.acts, '', 'EV (total)', ...R.acts];
@@ -15766,13 +15766,13 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
             files.forEach(([name, text]) => { const nb = enc.encode(name), db = enc.encode(text), c = crc(db), h = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0), ...u32(c), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0)]);
                 parts.push(h, nb, db); cen.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0), ...u32(c), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb); off += h.length + nb.length + db.length; });
             const cs = cen.reduce((a, b) => a + b.length, 0), end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), ...u16(0)]); return new Blob([...parts, ...cen, end], { type: 'application/zip' }); }
-        function gpZipDl() { const L = Object.values(GTP).filter(R => R.type === 'hand' && R.tree === GPS.tree && Math.abs(R.depth - GPS.d) < .01 && R.flop); if (!L.length) { GPS.msg = { t: 'err', h: 'Aucun solve à télécharger pour ce spot et cette profondeur.' }; return gpPaint(); }
+        function gpZipDl() { const L = Object.values(GTP).filter(R => R.type === 'hand' && R.tree === GPS.tree && Math.abs(R.depth - GPS.d) < .01 && R.flop); if (!L.length) { GPS.msg = { t: 'err', h: 'Aucun solve à télécharger pour ce spot et cette profondeur.' }; return gpsPaint(); }
             const files = L.map(R => { const fl = R.flop.join(''), n = GP_NODES.find(x => x[0] === R.kind && x[1] === R.role) || [R.kind, R.role], par = R.kind === 'xr' ? R.par : R.par; const nm = (() => { const s = GPS.flop; GPS.flop = fl; const v = gpName(n, par, fl); GPS.flop = s; return v; })(); return [fl + '/' + nm, gpTxt(R)]; });
             const a = document.createElement('a'); a.href = URL.createObjectURL(gpZip(files)); a.download = `solves_${GPS.tree}_${String(GPS.d).replace('.', ',')}bb.zip`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
         // ---- événements ----
         document.addEventListener('paste', e => { if (!document.getElementById('gpModal')) return; const t = e.target; if (t && t.dataset && (t.dataset.gp === 'addIn' || t.dataset.gp === 'dIn')) return; const txt = (e.clipboardData || window.clipboardData).getData('text'); if (!txt) return; e.preventDefault(); gpProcess(txt); });
         document.addEventListener('input', e => { const t = e.target; if (t.id === 'gpTA' && t.value.length > 40 && /\n/.test(t.value)) { const v = t.value; t.value = ''; gpProcess(v); } });
-        document.addEventListener('change', e => { const t = e.target.closest && e.target.closest('#gpModal [data-gp]'); if (!t) return; if (t.dataset.gp === 'tree') { GPS.tree = t.value; GPS.flop = null; } else if (t.dataset.gp === 'dIn') { const v = parseFloat(String(t.value).replace(',', '.')); if (v > 0) GPS.d = Math.round(v * 2) / 2; GPS.flop = null; } else return; GPS.msg = null; gpsSave(); gpPaint(); });
+        document.addEventListener('change', e => { const t = e.target.closest && e.target.closest('#gpModal [data-gp]'); if (!t) return; if (t.dataset.gp === 'tree') { GPS.tree = t.value; GPS.flop = null; } else if (t.dataset.gp === 'dIn') { const v = parseFloat(String(t.value).replace(',', '.')); if (v > 0) GPS.d = Math.round(v * 2) / 2; GPS.flop = null; } else return; GPS.msg = null; gpsSave(); gpsPaint(); });
         document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#gpModal [data-gp]'); if (!t || t.tagName === 'SELECT' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') return; const a = t.dataset.gp, v = t.dataset.v;
             if (a === 'close') return gpClose(); if (a === 'flop') { GPS.flop = v; const m = GP_NODES.slice(0, 4).find(n => !gpHas(v, n)); if (m) GPS.node = gpNK(m); GPS.msg = null; }
             else if (a === 'node') { GPS.node = v; GPS.msg = null; } else if (a === 'donk') GPS.donk = true;
@@ -15783,13 +15783,13 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
                 const R2 = { ...R, role: n[1], kind: n[0], par }, fl = R.flop.join(''), k2 = gtpNodeK(R2) + '|' + fl; if (u.prev) GTP[u.k] = u.prev; else delete GTP[u.k]; const prev2 = GTP[k2] || null; GTP[k2] = R2; gckAfter(); GPS.undo = { k: k2, prev: prev2 }; GPS.last = { sig: GPS.last && GPS.last.sig, k: k2 }; GPS.msg = { t: 'ok', h: `✅ Rangé en <b>${esc(n[2])}</b> · ${rcCards(R.flop.join(' '))}`, nk: v }; GPS.flop = fl; gpNext(); }
             else if (a === 'add') { const inp = document.querySelector('#gpModal [data-gp="addIn"]'), f = gpFlopStr(inp && inp.value); if (!f) { GPS.msg = { t: 'err', h: 'Flop non reconnu : écris-le comme « Kc9d4h ».' }; } else { GPS.extra = [...new Set([...(GPS.extra || []), f])]; GPS.flop = f; GPS.node = 'first|BB'; GPS.msg = null; } }
             else if (a === 'zip') return gpZipDl();
-            gpsSave(); gpPaint(); });
+            gpsSave(); gpsPaint(); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('gpModal')) gpClose(); });
         // bouton dans Mes solves (à côté de « Importer mes fichiers solvés »)
         { const _td = labTodoHtml; labTodoHtml = function () { let h = _td.apply(this, arguments); const btn = '<button data-gpopen="1" class="min-h-[44px] px-4 rounded-xl bg-amber-500 text-slate-900 text-sm font-black">📋 Coller depuis GTO+</button>';
                 if (h.includes('<span id="tdMsg"')) h = h.replace('<span id="tdMsg"', btn + '<span id="tdMsg"'); else h = `<div class="mb-3">${btn}</div>` + h; return h; }; }
-        document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-gpopen]')) gpOpen(); });
-        { const _us = uxScreens; uxScreens = function () { const L = _us.apply(this, arguments); const s = L.find(x => /solves/i.test(x.lab || '')); L.push({ k: 'gpaste', lab: '📋 Coller depuis GTO+', grp: s ? s.grp : '🧪 Postflop Lab', go: () => gpOpen() }); return L; }; }
+        document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-gpopen]')) gpsOpen(); });
+        { const _us = uxScreens; uxScreens = function () { const L = _us.apply(this, arguments); const s = L.find(x => /solves/i.test(x.lab || '')); L.push({ k: 'gpaste', lab: '📋 Coller depuis GTO+', grp: s ? s.grp : '🧪 Postflop Lab', go: () => gpsOpen() }); return L; }; }
 
 </script>
 <script>
@@ -15901,26 +15901,26 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
         // ---- mode collage : rapports turn ----
         GPS.st = GPS.st || 'F'; GPS.line = GPS.line || 'xx'; GPS.tn = GPS.tn || 'BB|first';
         const gtHas = (flop, line, n) => !!GTT[gttKey(GPS.tree, GPS.d, line, n[0], n[1], flop)];
-        function gtNext() { const N = GTT_NODES[GPS.line], L = gpFlops(), miss = f => N.find(n => !gtHas(f, GPS.line, n)); const m = miss(GPS.flop); if (m) { GPS.tn = m[0] + '|' + m[1]; return; }
+        function gpsNext() { const N = GTT_NODES[GPS.line], L = gpFlops(), miss = f => N.find(n => !gtHas(f, GPS.line, n)); const m = miss(GPS.flop); if (m) { GPS.tn = m[0] + '|' + m[1]; return; }
             const i = L.indexOf(GPS.flop); for (let j = 1; j <= L.length; j++) { const f = L[(i + j) % L.length], mm = miss(f); if (mm) { GPS.flop = f; GPS.tn = mm[0] + '|' + mm[1]; return; } } }
-        function gtProcess(text, force) { const P = gttParse(text); if (P.err) { GPS.msg = { t: 'err', h: 'Rapport turn illisible : ' + esc(P.err) }; return gpPaint(); }
+        function gtProcess(text, force) { const P = gttParse(text); if (P.err) { GPS.msg = { t: 'err', h: 'Rapport turn illisible : ' + esc(P.err) }; return gpsPaint(); }
             const cards = new Set(P.rows.map(r => r.c)), list = gpFlops(), notes = []; let flop = GPS.flop, det = null;
             if (cards.size === 49) { const miss = []; for (const r of 'AKQJT98765432') for (const s of 'shdc') if (!cards.has(r + s)) miss.push(r + s); det = list.find(f => f.match(/../g).every(c => miss.includes(c))) || miss.join(''); }
             else if (flop && flop.match(/../g).every(c => !cards.has(c))) det = flop;
-            if (!det) { GPS.msg = { t: 'err', h: 'Je ne reconnais pas le flop de ce rapport : choisis-le dans la liste puis recolle.', text }; return gpPaint(); }
+            if (!det) { GPS.msg = { t: 'err', h: 'Je ne reconnais pas le flop de ce rapport : choisis-le dans la liste puis recolle.', text }; return gpsPaint(); }
             if (det !== flop) { notes.push(`flop reconnu : <b>${gttCards(det)}</b>${flop ? ` (tu étais sur ${gttCards(flop)})` : ''}`); flop = det; if (!list.includes(det)) GPS.extra = [...(GPS.extra || []), det]; }
             const facing = P.acts.some(a => /^(fold|call)/i.test(a)), N = GTT_NODES[GPS.line]; let n = N.find(x => x[0] + '|' + x[1] === GPS.tn) || N[0];
             if ((n[1] === 'bet') !== facing) { const cand = N.filter(x => (x[1] === 'bet') === facing), m = cand.find(x => !gtHas(flop, GPS.line, x)) || cand[0]; if (m) { notes.push(`le rapport a des colonnes ${facing ? 'Fold / Call' : 'Mise / Check'} : c'est un nœud « ${facing ? 'face à une mise' : 'qui parle'} », rangé en <b>${esc(m[2])}</b> au lieu de « ${esc(n[2])} »`); n = m; } }
-            const sig = P.acts.join(',') + '|' + P.rows.slice(0, 30).map(r => r.f.join(',')).join(';'); if (!force && GPS.last && GPS.last.sig === sig) { GPS.msg = { t: 'err', h: 'C\'est exactement le même rapport que le précédent. As-tu bien copié le nouveau nœud ?', text }; return gpPaint(); }
+            const sig = P.acts.join(',') + '|' + P.rows.slice(0, 30).map(r => r.f.join(',')).join(';'); if (!force && GPS.last && GPS.last.sig === sig) { GPS.msg = { t: 'err', h: 'C\'est exactement le même rapport que le précédent. As-tu bien copié le nouveau nœud ?', text }; return gpsPaint(); }
             const T = {}; P.rows.forEach(r => T[r.c] = { f: r.f, w: r.w, eq: r.eq, ev: r.ev }); const k = gttKey(GPS.tree, GPS.d, GPS.line, n[0], n[1], flop), prev = GTT[k] || null;
             GTT[k] = { tree: GPS.tree, depth: GPS.d, line: GPS.line, role: n[0], kind: n[1], flop: flop.match(/../g), acts: P.acts, T }; gttSave();
             GPS.undoT = { k, prev }; GPS.last = { sig, k }; GPS.flop = flop; const R = GTT[k], av = {}; Object.entries(T).forEach(([c, t]) => { const f = gttFreq(R, c); Object.keys(f).forEach(g => av[g] = (av[g] || 0) + f[g] / P.rows.length); });
             GPS.msg = { t: 'ok', h: `✅ Turn enregistré : <b>${GPS.d} BB · ${gttCards(flop)} · ${esc(GTT_LINES[GPS.line])} · ${esc(n[2])}</b> · ${P.rows.length} cartes · ${Object.entries(av).filter(([, v]) => v > .005).map(([g, v]) => GTT_G[g] + ' ' + gttPc(v)).join(' · ')}${prev ? ' · remplace l\'ancien' : ''}`, notes, turn: 1 };
-            gtNext(); gpsSave(); gpPaint(); }
+            gpsNext(); gpsSave(); gpsPaint(); }
         { const _gp = gpProcess; gpProcess = function (text, force) { if (/^\s*Turn\s*\(/m.test(String(text || '')) && !/^\s*Hand\b/m.test(String(text || ''))) { GPS.st = 'T'; return gtProcess(text, force); } if (/^\s*Hand\b/m.test(String(text || ''))) GPS.st = 'F'; return _gp.apply(this, arguments); }; }
         function gtTxt(R) { const d = v => String(v).replace('.', ','); return [['Turn(*)', 'Equity', 'EV', ...R.acts, 'Weight'].join('\t'), ...Object.entries(R.T).map(([c, t]) => [c, d(t.eq.toFixed(3)), d(t.ev.toFixed(3)), ...t.f.map(v => d((100 * v).toFixed(3))), d(t.w.toFixed(4))].join('\t')), ''].join('\r\n'); }
         const gtName = R => `HU_SB_limp_vs_BB_call_${String(R.depth).replace(/\.0+$/, '')}bb__TURN_${R.line}_${R.role}_${R.kind}_on_flop_${R.flop.join('')}.txt`;
-        function gtZipDl() { const L = Object.values(GTT).filter(R => R.tree === GPS.tree && Math.abs(R.depth - GPS.d) < .01); if (!L.length) { GPS.msg = { t: 'err', h: 'Aucun rapport turn à télécharger pour cette profondeur.' }; return gpPaint(); }
+        function gtZipDl() { const L = Object.values(GTT).filter(R => R.tree === GPS.tree && Math.abs(R.depth - GPS.d) < .01); if (!L.length) { GPS.msg = { t: 'err', h: 'Aucun rapport turn à télécharger pour cette profondeur.' }; return gpsPaint(); }
             const a = document.createElement('a'); a.href = URL.createObjectURL(gpZip(L.map(R => [R.flop.join('') + '/' + gtName(R), gtTxt(R)]))); a.download = `turns_${GPS.tree}_${String(GPS.d).replace('.', ',')}bb.zip`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
         function gtHtml() { const L = gpFlops(), N = GTT_NODES[GPS.line]; if (!GPS.flop || !L.includes(GPS.flop)) GPS.flop = L.find(f => N.some(n => !gtHas(f, GPS.line, n))) || L[0];
             const done = f => N.filter(n => gtHas(f, GPS.line, n)).length, tot = L.reduce((a, f) => a + done(f), 0), cur = N.find(n => n[0] + '|' + n[1] === GPS.tn) || N[0], m = GPS.msg, d = GPS.d;
@@ -15946,8 +15946,8 @@ onmessage=e=>{const j=e.data;postMessage({key:j.key,r:mc(j.h,j.v,j.b,j.n)});};`;
             else if (a === 'node') { GPS.tn = v; GPS.msg = null; } else if (a === 'line') { GPS.line = v; GPS.tn = 'BB|first'; GPS.msg = null; } else if (a === 'd') { GPS.d = +v; GPS.msg = null; }
             else if (a === 'zip') return gtZipDl();
             else if (a === 'undo') { const u = GPS.undoT; if (u) { if (u.prev) GTT[u.k] = u.prev; else delete GTT[u.k]; gttSave(); GPS.undoT = null; GPS.last = null; GPS.msg = { t: 'err', h: '↶ Collage annulé.' }; } }
-            else if (a === 'move') { const u = GPS.undoT; if (!u || !GTT[u.k]) return; const R = GTT[u.k], [role, kind] = v.split('|'), R2 = { ...R, role, kind }, k2 = gttKey(R.tree, R.depth, R.line, role, kind, R.flop.join('')); if (u.prev) GTT[u.k] = u.prev; else delete GTT[u.k]; const p2 = GTT[k2] || null; GTT[k2] = R2; gttSave(); GPS.undoT = { k: k2, prev: p2 }; GPS.msg = { t: 'ok', h: `✅ Rangé en <b>${esc(gttNodeLab(R.line, role, kind))}</b> · ${gttCards(R.flop.join(''))}`, turn: 1 }; gtNext(); }
-            gpsSave(); gpPaint(); }, true);
+            else if (a === 'move') { const u = GPS.undoT; if (!u || !GTT[u.k]) return; const R = GTT[u.k], [role, kind] = v.split('|'), R2 = { ...R, role, kind }, k2 = gttKey(R.tree, R.depth, R.line, role, kind, R.flop.join('')); if (u.prev) GTT[u.k] = u.prev; else delete GTT[u.k]; const p2 = GTT[k2] || null; GTT[k2] = R2; gttSave(); GPS.undoT = { k: k2, prev: p2 }; GPS.msg = { t: 'ok', h: `✅ Rangé en <b>${esc(gttNodeLab(R.line, role, kind))}</b> · ${gttCards(R.flop.join(''))}`, turn: 1 }; gpsNext(); }
+            gpsSave(); gpsPaint(); }, true);
         document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-gpst]'); if (b) GPS.st = b.dataset.gpst; }, true);
         // ---- import des fichiers turn (.zip décompressé ou fichiers « __TURN_ ») avec les autres fichiers ----
         { const _ga = gckAnalyze; gckAnalyze = async function (files) { const rest = [], ok = []; for (const f of files) { const m = String(f.name).match(/(\d+(?:[.,]\d+)?)bb__TURN_(xx|bc)_(BB|SB)_(first|x|bet)_on_flop_((?:[2-9TJQKA][cdhs]){3})/i); if (!m) { rest.push(f); continue; }
@@ -17117,41 +17117,395 @@ try {
       <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-[10px] uppercase text-slate-500"><th class="text-left">Famille · flop type</th><th class="px-2">Tapis</th><th class="px-2">Il checke : tu mises</th><th class="px-2">Tu mises, il relance : fold</th><th class="px-2">Il mise 1 BB : relance / call / fold</th><th class="px-2">Son tapis : call</th><th class="px-2">Ton EV (BB)</th></tr></thead><tbody>${r}</tbody></table></div></div>`; };
   if (typeof labRender === 'function') { const _l = labRender; labRender = function () { const out = _l.apply(this, arguments); try { if (typeof LAB !== 'undefined' && LAB.seg === 'fs') { const box = document.getElementById('labBox'), pc = box && box.querySelector('.pc'); if (pc && !pc.querySelector('[data-pf54]')) pc.insertAdjacentHTML('afterbegin', `<div data-pf54="1">${window.pf54LabHtml()}</div>`); } } catch (e) { console.error('pf54lab', e); } return out; }; }
 } catch (e) { console.error('pf54w', e); }
-</script>
-<script>
-/* ===== VERSION LITE : écrans gardés, le reste masqué ===== */
+</script><script>
+/* ===== sec157 : Expresso classique 15-25 BB, « Mes ranges », rappel des exploits du field ===== */
 (function () {
-  // profondeur max couverte par une charte (chartes de l'app ou ranges importées) : au-delà, pas de jugement
-  const _ldC = new Map(); let _ldR = null;
-  function liteMax(fmt, id) { const A = pfRef(); if (A !== _ldR) { _ldR = A; _ldC.clear(); } const key = fmt + '|' + id; if (_ldC.has(key)) return _ldC.get(key);
-    const f = R => R ? Object.keys(R.S).map(Number).filter(x => R.S[x][id]) : []; let av = f(A[fmt]); if (!av.length && fmt === 'BvB') av = f(A.HU);
-    const m = av.length ? Math.max(...av) : 0; _ldC.set(key, m); return m; }
-  window.liteMax = liteMax;
-  try { const _pcL = pfChart; pfChart = function (fmt, S, id) { const m = liteMax(fmt, id); if (m && S > m + 1.5) { const acts = PF_ACTS[id] || [], P = {}; acts.forEach(a => P[a] = new Float64Array(169).fill(acts.length ? 1 / acts.length : 0)); return { P, src: 'aucune charte', exact: false, deep: true }; } return _pcL.apply(this, arguments); }; window.pfChart = pfChart; } catch (e) { console.error('lite deep', e); }
-  try { const _tpL = trPool, _tpM = new WeakMap(); trPool = function () { const r = _tpL.apply(this, arguments); if (!Array.isArray(r)) return r; const R = pfRef(); let c = _tpM.get(r); if (!c || c.R !== R) { c = { R, f: r.filter(s => { if (!s || s.model !== 'pf' || !s.pfx) return true; let node = s.pfx.sit; try { if (PF_SIT[node] && PF_SIT[node].node) node = PF_SIT[node].node; } catch (e) { } const fm = s.pfx.fmtK === '3W' ? '3M' : s.pfx.fmtK; let m = liteMax(fm, node); if (!m) { const A = pfRef(), R = A[fm] || A.HU; m = R ? Math.max(...Object.keys(R.S).map(Number)) : 0; } return !m || s.S <= m + 1.5; }) }; _tpM.set(r, c); } return c.f; }; window.trPool = trPool; } catch (e) { console.error('lite trPool', e); }
-  // ---- carte « Mes ranges » dans Préflop & ranges ----
-  const LR_FMT = [['HU', 'Heads-up'], ['3M', '3-way'], ['BvB', 'Blind vs blind (BTN fold)']];
-  function lrMine() { try { return LR_FMT.filter(([k]) => PF_TXT[k] && PF_CSV0[k] && PF_TXT[k] !== PF_CSV0[k]).map(([, l]) => l); } catch (e) { return []; } }
-  function lrDl(k) { const t = PF_TXT[k]; if (!t) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8' })); a.download = 'ranges_' + (k === '3M' ? '3way' : k) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
-  window.lrDl = lrDl;
-  function lrCard() { const host = document.getElementById('tab-pf'); if (!host) return; let c = document.getElementById('lrCard'); if (!c) { c = document.createElement('div'); c.id = 'lrCard'; c.className = 'pc mb-4'; host.insertBefore(c, host.firstChild); }
-    const mine = lrMine(); let info = ''; try { info = pfRefInfo(); } catch (e) { }
-    c.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-1"><div class="h3t !mb-0">📥 Mes ranges</div><span class="text-xs px-2 py-0.5 rounded-lg ${mine.length ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200'}">${mine.length ? 'Référence : tes ranges (' + mine.join(', ') + ')' : 'Référence : chartes de l\'app'}</span></div>
+    // ---- 1. profondeur couverte par les chartes : au-delà (+1,5 BB), pas de jugement préflop ----
+    const _ldC = new Map(); let _ldR = null;
+    function liteMax(fmt, id) {
+        const A = pfRef(); if (A !== _ldR) { _ldR = A; _ldC.clear(); } const key = fmt + '|' + id; if (_ldC.has(key)) return _ldC.get(key);
+        const f = R => R ? Object.keys(R.S).map(Number).filter(x => R.S[x][id]) : []; let av = f(A[fmt]); if (!av.length && fmt === 'BvB') av = f(A.HU);
+        const m = av.length ? Math.max(...av) : 0; _ldC.set(key, m); return m;
+    }
+    function fmtMax(fm) { const A = pfRef(), R = A[fm] || A.HU; return R ? Math.max(...Object.keys(R.S).map(Number)) : 0; }
+    window.liteMax = liteMax;
+    try {
+        const _pcL = pfChart;
+        pfChart = function (fmt, S, id) { const m = liteMax(fmt, id); if (m && S > m + 1.5) { const acts = PF_ACTS[id] || [], P = {}; acts.forEach(a => P[a] = new Float64Array(169).fill(acts.length ? 1 / acts.length : 0)); return { P, src: 'aucune charte', exact: false, deep: true }; } return _pcL.apply(this, arguments); };
+        window.pfChart = pfChart;
+    } catch (e) { console.error('s157 deep', e); }
+    try {
+        const _tpL = trPool, _tpM = new WeakMap();
+        trPool = function () { const r = _tpL.apply(this, arguments); if (!Array.isArray(r)) return r; const R = pfRef(); let c = _tpM.get(r);
+            if (!c || c.R !== R) { c = { R, f: r.filter(s => { if (!s || s.model !== 'pf' || !s.pfx) return true; let node = s.pfx.sit; try { if (PF_SIT[node] && PF_SIT[node].node) node = PF_SIT[node].node; } catch (e) { } const fm = s.pfx.fmtK === '3W' ? '3M' : s.pfx.fmtK; let m = liteMax(fm, node); if (!m) m = fmtMax(fm); return !m || s.S <= m + 1.5; }) }; _tpM.set(r, c); }
+            return c.f; };
+        window.trPool = trPool;
+    } catch (e) { console.error('s157 trPool', e); }
+
+    // ---- 2. carte « 📥 Mes ranges » dans Préflop & ranges ----
+    const LR_FMT = [['HU', 'Heads-up'], ['3M', '3-way'], ['BvB', 'Blind vs blind (BTN fold)']];
+    function lrMine() { try { return LR_FMT.filter(([k]) => PF_TXT[k] && PF_CSV0[k] && PF_TXT[k] !== PF_CSV0[k]).map(([, l]) => l); } catch (e) { return []; } }
+    function lrDl(k) { const t = PF_TXT[k]; if (!t) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8' })); a.download = 'ranges_' + (k === '3M' ? '3way' : k) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+    window.lrDl = lrDl;
+    function lrCovered() { try { const m = Math.max(fmtMax('HU'), fmtMax('3M')); return m; } catch (e) { return 16; } }
+    function lrCard() {
+        const host = document.getElementById('tab-pf'); if (!host) return; let c = document.getElementById('lrCard');
+        if (!c) { c = document.createElement('div'); c.id = 'lrCard'; c.className = 'pc mb-4'; host.insertBefore(c, host.firstChild); }
+        const mine = lrMine(); let info = ''; try { info = pfRefInfo(); } catch (e) { }
+        c.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-1"><div class="h3t !mb-0">📥 Mes ranges</div><span class="text-xs px-2 py-0.5 rounded-lg ${mine.length ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200'}">${mine.length ? 'Référence : tes ranges (' + mine.join(', ') + ')' : 'Référence : chartes de l\'app'}</span></div>
       <p class="text-xs text-slate-400 mb-3">Mets tes propres ranges comme référence : Leak Finder, spot par spot, erreurs et entraînement se comparent alors à elles. 1) Télécharge un modèle : une ligne par profondeur, et pour chaque situation et action un pourcentage et une range au format texte (AKs, QQ:0.5…, comme Flopzilla ou GTO Wizard). 2) Modifie-le dans Excel ou Google Sheets et ajoute tes profondeurs (20bb, 25bb…). 3) Enregistre en CSV et importe-le.</p>
       <div class="flex flex-wrap gap-2">${LR_FMT.map(([k, l]) => `<button onclick="lrDl('${k}')" class="px-3 min-h-[40px] rounded-lg bg-slate-800 text-slate-100 text-xs font-semibold">⬇ Modèle ${l}</button>`).join('')}
       <label class="px-3 min-h-[40px] rounded-lg bg-indigo-600 text-white text-xs font-bold inline-flex items-center cursor-pointer">📥 Importer mes ranges (CSV)<input data-pfimp type="file" accept=".csv,.txt" multiple class="hidden"></label>
       <button data-pfx="csv0" class="px-3 min-h-[40px] rounded-lg bg-slate-800 text-slate-300 text-xs">↺ Revenir aux chartes de l'app</button></div>
-      <p class="text-[11px] text-slate-500 mt-2">${info}</p><p class="text-[11px] text-amber-300/80 mt-1">Au-delà de la plus grande profondeur couverte (+1,5 BB), tes décisions ne sont pas jugées.</p>`; }
-  window.lrCard = lrCard;
-  try { const _st2 = showTab; showTab = function (t) { const r = _st2.apply(this, arguments); if (t === 'pf') setTimeout(lrCard, 50); return r; }; window.showTab = showTab; } catch (e) { }
-  function lrRefresh() { try { _chP = null; } catch (e) { } try { trPoolC = null; } catch (e) { } try { profCache = null; _dH = null; } catch (e) { } lrCard(); try { if (playerSelect.value) triggerAnalysis(); } catch (e) { } }
-  window.lrRefresh = lrRefresh;
-  document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && 'pfimp' in t.dataset) setTimeout(lrRefresh, 1500); });
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pfx="csv0"]'); if (b) setTimeout(lrRefresh, 300); });
-  const KEEP = ['hud', 'auto', 'spins', 'hands', 'lfx', 'leaks', 'field', 'plan', 'vh', 'pf', 'train'];
+      <p class="text-[11px] text-slate-500 mt-2">${info}</p><p class="text-[11px] text-amber-300/80 mt-1">Au-delà de la plus grande profondeur couverte (${lrCovered()} BB + 1,5), tes décisions préflop ne sont pas jugées.</p>`;
+    }
+    window.lrCard = lrCard;
+    function lrRefresh() { try { _chP = null; } catch (e) { } try { trPoolC = null; } catch (e) { } try { profCache = null; _dH = null; } catch (e) { } lrCard(); xpInval(); try { if (playerSelect.value) triggerAnalysis(); } catch (e) { } }
+    window.lrRefresh = lrRefresh;
+    document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && 'pfimp' in t.dataset) setTimeout(lrRefresh, 1500); });
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pfx="csv0"]'); if (b) setTimeout(lrRefresh, 300); });
+
+    // ---- 3. Coach Nitro masqué quand on analyse l'Expresso classique ----
+    document.head.insertAdjacentHTML('beforeend', '<style>body.spf-classic #nvBox{display:none!important}</style>');
+    function spfBody() { try { document.body.classList.toggle('spf-classic', SPF === 'classic'); } catch (e) { } }
+    spfBody(); document.addEventListener('change', e => { if (e.target && e.target.id === 'spfSel') setTimeout(() => { spfBody(); xpInval(); xpPaint(); }, 50); });
+
+    // ---- 4. Table virtuelle : ne pas reprendre deux fois de suite la même vraie main ratée ----
+    try {
+        const _gfe = gtFromErr; const used = [];
+        gtFromErr = function (c) { let h = null; for (let t = 0; t < 8; t++) { h = _gfe.apply(this, arguments); if (!h) return h; const k = h.me + '|' + h.S + '|' + (h.hole || []).join(''); if (!used.includes(k) || t === 7) { used.unshift(k); used.length = Math.min(used.length, 12); return h; } } return h; };
+        window.gtFromErr = gtFromErr;
+    } catch (e) { console.error('s157 gtFromErr', e); }
+
+    // ---- 5. Rappel « les exploits du field » dans Avant la séance ----
+    let XP = null, XPk = '';
+    function xpInval() { XP = null; XPk = ''; }
+    window.xpInval = xpInval;
+    const xpNum = l => { const m = l.match(/(?:calls|bets|raises \d+ to) (\d+)/); return m ? +m[1] : 0; };
+    function xpPos(h) {
+        const pl = h.players || [], bl = (h.blinds || []).join('\n'); let sb = null, bb = null;
+        pl.forEach(p => { if (bl.includes(p + ' posts small blind')) sb = p; if (bl.includes(p + ' posts big blind')) bb = p; });
+        if (!sb || !bb) return null; const pos = { [sb]: 'SB', [bb]: 'BB' }; if (pl.length === 3) { const bt = pl.find(p => p !== sb && p !== bb); if (!bt) return null; pos[bt] = 'BTN'; } else if (pl.length !== 2) return null;
+        return pos;
+    }
+    function xpCompute(hero) {
+        const C = {}; const add = (k, a) => { const o = C[k] || (C[k] = { n: 0 }); o.n++; o[a] = (o[a] || 0) + 1; };
+        let H = []; try { H = depHands(); } catch (e) { H = allParsedHands.filter(h => (typeof spinOk !== 'function' || spinOk(h))); }
+        for (const h of H) {
+            if (!h || h.buyin === 0 || !h.preflop || !h.bb) continue; const pos = xpPos(h); if (!pos) continue; const bb = h.bb, fmt = (h.players || []).length === 3 ? '3W' : 'HU';
+            const contrib = {}; Object.keys(pos).forEach(p => contrib[p] = pos[p] === 'SB' ? bb / 2 : pos[p] === 'BB' ? bb : 0);
+            let raises = 0, pfr = null; const folded = new Set(), seq = [];
+            for (const l of h.preflop) {
+                const m = l.match(/^(\S+) (folds|checks|calls|raises|bets)/); if (!m || !(m[1] in pos)) continue; const p = m[1], k = m[2], P = pos[p], ai = /all-in/.test(l);
+                const prev = seq.map(x => x.P + ':' + x.t).join(' '), field = p !== hero;
+                // nœuds préflop
+                if (field) {
+                    if (P === 'BB' && raises === 0 && /SB:L$/.test(prev) && !/BTN:L/.test(prev)) add('bbVsSbLimp', k === 'checks' ? 'x' : 'iso');
+                    if (P === 'SB' && raises === 1 && /^(BTN:F )?SB:L BB:R$/.test(prev)) add('sbLimpVsIso', k === 'folds' ? 'f' : k === 'calls' ? 'c' : 'r');
+                    if (P === 'BTN' && raises === 1 && /^BTN:L/.test(prev) && /BB:R$|SB:R$/.test(prev) && (prev.match(/R/g) || []).length === 1) add('btnLimpVsIso', k === 'folds' ? 'f' : k === 'calls' ? 'c' : 'r');
+                    if (P === 'BB' && raises === 1 && /^(BTN:F )?SB:R$/.test(prev) && !seq[seq.length - 1].ai) add('bbVsSbRaise', k === 'folds' ? 'f' : k === 'calls' ? 'c' : 'r');
+                }
+                const t = k === 'folds' ? 'F' : k === 'checks' ? 'X' : k === 'calls' ? (raises ? 'C' : 'L') : 'R';
+                seq.push({ P, t, ai }); if (k === 'folds') folded.add(p);
+                if (k === 'raises') { raises++; pfr = p; const mm = l.match(/raises \d+ to (\d+)/); if (mm) contrib[p] = +mm[1]; } else if (k === 'calls') contrib[p] = (contrib[p] || 0) + xpNum(l);
+            }
+            const live = Object.keys(pos).filter(p => !folded.has(p));
+            if (live.length !== 2 || !h.flop || !h.flop.length || raises > 1) continue;
+            const pot = Object.values(contrib).reduce((a, b) => a + b, 0); let faced = null, i = 0;
+            for (const l of h.flop) {
+                const m = l.match(/^(\S+) (folds|checks|calls|raises|bets)/); if (!m || !(m[1] in pos)) continue; const p = m[1], k = m[2];
+                if (faced && faced.p !== p) {
+                    if (p !== hero) { const fr = faced.amt / pot, a = k === 'folds' ? 'f' : k === 'calls' ? 'c' : 'r';
+                        if (raises === 0 && pos[faced.p] === 'SB' && pos[p] === 'BB' && faced.afterCheck && fr >= .3 && fr <= .7) add('stabLimp', a);
+                        if (raises === 1 && faced.p === pfr && fr < .4) add('cbetSmall', a);
+                        if (raises === 1 && faced.p === pfr && fmt === '3W' && pos[pfr] === 'BTN' && pos[p] === 'BB' && fr >= .6 && fr < .9) add('cbetBigBtn', a); }
+                    break;
+                }
+                if (k === 'bets') faced = { p, amt: xpNum(l), afterCheck: i > 0 };
+                if (k === 'raises') break; i++;
+            }
+        }
+        const pc = (o, k) => o && o.n ? Math.round(100 * (o[k] || 0) / o.n) : 0;
+        const L = [], push = (id, o, ok, score, txt, ref) => { if (o && o.n >= 40 && ok) L.push({ id, n: o.n, score: score * Math.sqrt(Math.min(o.n, 2000)), txt, ref, small: o.n < 100 }); };
+        let o = C.stabLimp; push('stab', o, pc(o, 'f') >= 40, pc(o, 'f') - 33, `Pot limpé, la BB checke : <b>stabbe ½ pot</b>, elle folde <b>${pc(o, 'f')} %</b>`, 'repère ≈ 33 %');
+        o = C.cbetSmall; push('cbet', o, pc(o, 'f') >= 40, pc(o, 'f') - 30, `Pot relancé : <b>c-bet petit</b> (≤ 1/3 pot), le caller folde <b>${pc(o, 'f')} %</b>`, 'repère ≈ 30 %');
+        o = C.sbLimpVsIso; push('iso', o, pc(o, 'f') >= 40 && pc(o, 'r') <= 10, pc(o, 'f') - 35 + (10 - pc(o, 'r')), `<b>Isole plus large</b> contre le limp de la SB : elle folde <b>${pc(o, 'f')} %</b> et ne re-raise que ${pc(o, 'r')} %`, 'repère ≈ 35 % de fold');
+        o = C.bbVsSbLimp; push('limp', o, pc(o, 'iso') <= 25, 30 - pc(o, 'iso'), `En SB, <b>limpe plus large</b> : la BB n'attaque que <b>${pc(o, 'iso')} %</b> de tes limps`, 'repère ≈ 30-40 %');
+        o = C.btnLimpVsIso; push('btnlimp', o, pc(o, 'c') >= 60, pc(o, 'c') - 55, `Contre le limp du BTN, <b>iso pour la valeur</b> (pas en bluff) : il paie <b>${pc(o, 'c')} %</b>`, 'il ne folde que ' + pc(o, 'f') + ' %');
+        o = C.bbVsSbRaise; push('sbraise', o, pc(o, 'f') >= 40, pc(o, 'f') - 35, `En SB, <b>relance plus souvent</b> : la BB folde <b>${pc(o, 'f')} %</b> face à ta relance`, 'repère ≈ 35 %');
+        o = C.cbetBigBtn; push('cbetbig', o, pc(o, 'f') >= 55, pc(o, 'f') - 45, `3-way, BTN contre BB : <b>c-bet ⅔ pot</b>, la BB folde <b>${pc(o, 'f')} %</b>`, 'repère ≈ 45 %');
+        L.sort((a, b) => (a.small - b.small) || (b.score - a.score));
+        return { top: L.slice(0, 3), all: L, hands: H.length };
+    }
+    function xpPaint() {
+        const host = document.getElementById('tab-hud'); if (!host) return; const hero = playerSelect && playerSelect.value;
+        let c = document.getElementById('xpCard'); if (!hero || !allParsedHands || !allParsedHands.length) { if (c) c.remove(); return; }
+        if (!c) { c = document.createElement('div'); c.id = 'xpCard'; c.className = 'pc'; host.insertBefore(c, host.firstChild); }
+        const k = hero + '|' + (typeof dKey === 'function' ? dKey() : allParsedHands.length) + '|' + (typeof SPF !== 'undefined' ? SPF : '');
+        if (!XP || XPk !== k) { c.innerHTML = '<div class="text-xs text-slate-500">🎯 Exploits du field : calcul…</div>'; setTimeout(() => { try { XP = xpCompute(hero); XPk = k; } catch (e) { console.error('xp', e); XP = { top: [], all: [] }; XPk = k; } xpRender(c); }, 30); return; }
+        xpRender(c);
+    }
+    function xpRender(c) {
+        const T = XP.top;
+        c.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-2"><div class="h3t !mb-0">🎯 Avant la séance : 3 exploits du field</div><span class="text-[11px] text-slate-500">calculés sur les adversaires de ta base, avec les filtres actifs</span></div>
+          ${T.length ? `<ol class="space-y-1.5">${T.map((x, i) => `<li class="flex flex-wrap gap-x-2 items-baseline text-sm"><span class="font-black text-indigo-300">${i + 1}.</span><span class="text-slate-100">${x.txt}</span><span class="text-[11px] text-slate-500">${x.ref} · ${x.n} décisions${x.small ? ' · petit échantillon' : ''}</span></li>`).join('')}</ol>`
+            : '<div class="text-sm text-slate-400">Pas encore d\'écart net et assez fréquent dans ta base pour ces filtres : le field joue ici proche des repères.</div>'}
+          <div class="text-[10px] text-slate-600 mt-2">Repères approximatifs (pas encore des node locks). Ils deviendront précis quand les solves verrouillés seront intégrés.</div>`;
+    }
+    window.xpPaint = xpPaint;
+    try { const _stx = showTab; showTab = function (t) { const r = _stx.apply(this, arguments); if (t === 'hud') setTimeout(xpPaint, 60); if (t === 'pf') setTimeout(lrCard, 50); return r; }; window.showTab = showTab; } catch (e) { console.error('s157 showTab', e); }
+    try { const _ta = triggerAnalysis; triggerAnalysis = function () { const r = _ta.apply(this, arguments); setTimeout(() => { try { if (curTab() === 'hud') xpPaint(); } catch (e) { } }, 400); return r; }; window.triggerAnalysis = triggerAnalysis; } catch (e) { console.error('s157 trig', e); }
+    window.addEventListener('load', () => setTimeout(() => { spfBody(); try { if (curTab() === 'hud') xpPaint(); } catch (e) { } }, 1500));
+})();
+
+/* ===== sec158 : alias de pseudos (regrouper les stats d'un joueur qui a changé de pseudo) =====
+   La base n'est jamais modifiée : les mains sont renommées en mémoire, et les originaux sont réécrits à chaque sauvegarde. */
+(function () {
+    let AL = {};                 // { principal: [anciens pseudos] }
+    let M = new Map();           // ancien pseudo -> principal
+    let RX = null, alConf = 0, alHit = 0;
+    const ORIG = new WeakMap();  // main renommée -> main d'origine
+    const esc2 = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function alBuild() {
+        M = new Map(); Object.keys(AL).forEach(p => (AL[p] || []).forEach(a => { if (a && a !== p) M.set(a, p); }));
+        const names = [...M.keys()].sort((a, b) => b.length - a.length);
+        RX = names.length ? new RegExp('(^|[\\s:(\\[])(' + names.map(esc2).join('|') + ')(?=[\\s:),\\]]|$)', 'g') : null;
+    }
+    async function alLoad() { try { const v = await localforage.getItem('pl_alias'); AL = v && typeof v === 'object' ? v : {}; } catch (e) { AL = {}; } alBuild(); }
+    const R = s => typeof s === 'string' && RX ? s.replace(RX, (m, pre, n) => pre + (M.get(n) || n)) : s;
+    function alHand(h) {
+        if (!RX || !h || !h.players || ORIG.has(h)) return h; const ps = h.players; if (!ps.some(p => M.has(p))) return h;
+        const mains = ps.map(p => M.get(p) || p); if (new Set(mains).size !== mains.length) { alConf++; return h; }
+        const c = {};
+        for (const k of Object.keys(h)) { const v = h[k];
+            if (typeof v === 'string') c[k] = k === 'id' || k === 'tid' || k === 'name' || k === 'date' || k === 'ts' || k === 'board' ? v : (M.has(v) ? M.get(v) : R(v));
+            else if (Array.isArray(v)) c[k] = v.map(x => typeof x === 'string' ? (M.has(x) ? M.get(x) : R(x)) : x);
+            else if (v && typeof v === 'object' && v.constructor === Object) { const o = {}; for (const kk of Object.keys(v)) o[M.get(kk) || kk] = typeof v[kk] === 'string' ? R(v[kk]) : v[kk]; c[k] = o; }
+            else c[k] = v; }
+        if (Array.isArray(h.hole)) c.hole = [M.get(h.hole[0]) || h.hole[0], h.hole[1]];
+        ORIG.set(c, h); alHit++; return c;
+    }
+    function alAll() { if (!RX || !Array.isArray(allParsedHands)) return; for (let i = 0; i < allParsedHands.length; i++) { const h = allParsedHands[i]; if (!ORIG.has(h)) { const c = alHand(h); if (c !== h) allParsedHands[i] = c; } } }
+    window.alOrig = h => ORIG.get(h) || h;
+    // chargement : alias appliqués aux mains lues dans la base
+    try { const _hl = hcLoad; hcLoad = async function () { const r = await _hl.apply(this, arguments); await alLoad(); alConf = 0; alHit = 0; return Array.isArray(r) && RX ? r.map(alHand) : r; }; window.hcLoad = hcLoad; } catch (e) { console.error('alias hcLoad', e); }
+    // sauvegarde : toujours les mains d'origine
+    try { const _hs = hcSave; hcSave = function (arr) { return _hs.call(this, Array.isArray(arr) ? arr.map(h => ORIG.get(h) || h) : arr); }; window.hcSave = hcSave; } catch (e) { console.error('alias hcSave', e); }
+    // nouvelles mains importées : renommées avant de remplir les listes
+    try { const _us = updateSelectFilters; updateSelectFilters = function () { try { alAll(); } catch (e) { } return _us.apply(this, arguments); }; window.updateSelectFilters = updateSelectFilters; } catch (e) { console.error('alias usf', e); }
+    // export de la base : mains d'origine + table des alias
+    const _js = JSON.stringify;
+    JSON.stringify = function (v) { if (v && typeof v === 'object' && v.app === 'spin-tracker' && Array.isArray(v.hands)) { v = { ...v, hands: v.hands.map(h => ORIG.get(h) || h) }; } return _js.apply(this, [v, ...[].slice.call(arguments, 1)]); };
+    try { const _bx = bkExtra; bkExtra = async function () { const o = await _bx.apply(this, arguments); try { const v = await localforage.getItem('pl_alias'); if (v) o.pl_alias = v; } catch (e) { } return o; }; window.bkExtra = bkExtra; } catch (e) { console.error('alias bk', e); }
+
+    // ---------- interface ----------
+    function rawPlayers() { const c = new Map(); (allParsedHands || []).forEach(h => { const o = ORIG.get(h) || h; (o.players || []).forEach(p => c.set(p, (c.get(p) || 0) + 1)); }); return c; }
+    function together(a, b) { let n = 0; (allParsedHands || []).forEach(h => { const o = ORIG.get(h) || h; const ps = o.players || []; if (ps.includes(a) && ps.includes(b)) n++; }); return n; }
+    let alDraft = null, alMsg = '';
+    function alOpen(main) {
+        alDraft = JSON.parse(_js(AL)); alMsg = ''; if (main && !alDraft[main] && !M.has(main)) alDraft[main] = [];
+        alPaint(main ? (M.get(main) || main) : '');
+    }
+    window.alOpen = alOpen;
+    function alPaint(focus) {
+        const P = rawPlayers(), opts = [...P.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4000).map(([p, n]) => `<option value="${esc(p)}">${n} mains</option>`).join('');
+        const hero = playerSelect && playerSelect.value;
+        const G = Object.keys(alDraft).sort((a, b) => (b === focus) - (a === focus) || (b === hero) - (a === hero) || a.localeCompare(b));
+        const grp = p => `<div class="rounded-xl bg-slate-950/60 border ${p === focus ? 'border-indigo-500/60' : 'border-white/5'} p-3">
+            <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-black text-white">👤 ${esc(p)}</span><span class="text-[11px] text-slate-500">${P.get(p) || 0} mains${p === hero ? ' · c\'est toi' : ''}</span><span class="flex-1"></span><button data-aldel="${esc(p)}" class="min-h-[36px] px-3 rounded-lg bg-slate-800 text-xs text-rose-300">Supprimer le groupe</button></div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${(alDraft[p] || []).map(a => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 text-xs">${esc(a)} <span class="text-slate-500">${P.get(a) || 0}</span><button data-alrm="${esc(p)}|${esc(a)}" class="text-rose-300 px-1" title="Retirer">✕</button></span>`).join('') || '<span class="text-[11px] text-slate-500">aucun ancien pseudo pour l\'instant</span>'}</div>
+            <div class="flex flex-wrap gap-2 mt-2"><input data-aladd-in="${esc(p)}" list="alList" placeholder="Ancien pseudo à regrouper ici" class="sel flex-1 min-w-[180px] min-h-[40px] text-sm"><button data-aladd="${esc(p)}" class="min-h-[40px] px-3 rounded-lg bg-indigo-600 text-white text-xs font-bold">+ Ajouter</button></div></div>`;
+        uxModal(`<div class="flex items-center justify-between mb-3 sticky top-0 bg-slate-900 py-1 z-10"><div class="font-black text-white text-lg">🔗 Alias de pseudos</div><div class="flex gap-2"><button data-alcancel class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-sm font-bold">Annuler</button><button data-alsave class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-sm font-bold">Enregistrer</button></div></div>
+            <p class="text-xs text-slate-400 mb-3">Regroupe sous un seul pseudo les mains d'un joueur qui a changé de nom (toi ou un adversaire). Toutes les stats, fiches, plans et tags se calculent alors sur le pseudo principal. Ta base n'est pas modifiée : supprimer un alias remet tout comme avant.</p>
+            ${alMsg ? `<div class="text-xs mb-3 px-3 py-2 rounded-lg bg-amber-900/40 text-amber-200">${alMsg}</div>` : ''}
+            <datalist id="alList">${opts}</datalist>
+            <div class="flex flex-wrap gap-2 mb-3"><input id="alNewMain" list="alList" placeholder="Pseudo principal (le plus récent)" class="sel flex-1 min-w-[200px] min-h-[44px] text-sm"><button data-alnew class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-sm font-bold">+ Nouveau groupe</button></div>
+            <div class="space-y-2">${G.map(grp).join('') || '<div class="text-sm text-slate-500">Aucun alias pour l\'instant.</div>'}</div>
+            <div class="text-[11px] text-slate-500 mt-3">Garde-fou : deux pseudos vus à la même table ne peuvent pas être la même personne, l'app refuse de les regrouper. Les alias sont inclus dans Exporter BDD.</div>`, true);
+    }
+    function alCheck(main, a) {
+        if (!a || a === main) return 'Choisis un pseudo différent du principal.';
+        if (M.has(main) || Object.keys(alDraft).some(k => k !== main && (alDraft[k] || []).includes(main))) return `${main} est déjà l'ancien pseudo d'un autre groupe.`;
+        if (alDraft[a] && alDraft[a].length) return `${a} est le pseudo principal d'un autre groupe : supprime d'abord ce groupe.`;
+        if (Object.keys(alDraft).some(k => (alDraft[k] || []).includes(a))) return `${a} est déjà regroupé ailleurs.`;
+        const grp = [main, ...(alDraft[main] || [])]; for (const g of grp) { const n = together(g, a); if (n) return `Refusé : ${a} et ${g} ont joué ensemble (${n} mains), ce sont deux personnes différentes.`; }
+        return '';
+    }
+    document.addEventListener('click', async e => {
+        const t = e.target.closest && e.target.closest('[data-alnew],[data-aladd],[data-alrm],[data-aldel],[data-alsave],[data-alcancel],[data-alfu],[data-alopen]'); if (!t) return;
+        if (t.dataset.alopen !== undefined) { alOpen(); return; }
+        if (t.dataset.alfu !== undefined) { alOpen(t.dataset.alfu); return; }
+        if (t.dataset.alcancel !== undefined) { uxClose(); return; }
+        if (t.dataset.alnew !== undefined) { const v = (document.getElementById('alNewMain') || {}).value; const p = (v || '').trim(); if (!p) return; if (M.has(p) || Object.keys(alDraft).some(k => (alDraft[k] || []).includes(p))) { alMsg = `${esc(p)} est déjà un ancien pseudo dans un groupe.`; } else { alDraft[p] = alDraft[p] || []; alMsg = ''; } alPaint(p); return; }
+        if (t.dataset.aladd !== undefined) { const main = t.dataset.aladd, inp = document.querySelector(`[data-aladd-in="${CSS.escape(main)}"]`), a = ((inp && inp.value) || '').trim(); const err = alCheck(main, a); if (err) { alMsg = esc(err); alPaint(main); return; } alDraft[main] = [...(alDraft[main] || []), a]; alMsg = ''; alPaint(main); return; }
+        if (t.dataset.alrm !== undefined) { const [main, a] = t.dataset.alrm.split('|'); alDraft[main] = (alDraft[main] || []).filter(x => x !== a); alPaint(main); return; }
+        if (t.dataset.aldel !== undefined) { delete alDraft[t.dataset.aldel]; alPaint(''); return; }
+        if (t.dataset.alsave !== undefined) {
+            Object.keys(alDraft).forEach(k => { if (!alDraft[k] || !alDraft[k].length) delete alDraft[k]; });
+            const hero = playerSelect && playerSelect.value; let newHero = hero; Object.keys(alDraft).forEach(k => { if ((alDraft[k] || []).includes(hero)) newHero = k; });
+            try { await localforage.setItem('pl_alias', alDraft); if (newHero) await localforage.setItem('alias_hero', newHero); } catch (x) { }
+            t.textContent = 'Rechargement…'; setTimeout(() => location.reload(), 150);
+        }
+    });
+    // après le rechargement : garder le joueur analysé (son nouveau pseudo principal)
+    window.addEventListener('load', () => setTimeout(async () => { try { const h = await localforage.getItem('alias_hero'); if (h) { await localforage.removeItem('alias_hero'); if (playerSelect && [...playerSelect.options].some(o => o.value === h) && playerSelect.value !== h) { playerSelect.value = h; triggerAnalysis(); } } } catch (e) { } }, 4000));
+    // ⚙ Réglages : une ligne « Alias de pseudos »
+    try { const _so = uxSetOpen; uxSetOpen = function () { const r = _so.apply(this, arguments); try { const m = document.getElementById('uxModal'), box = m && m.querySelector('.space-y-2'); if (box) box.insertAdjacentHTML('afterbegin', `<div class="flex flex-wrap items-center gap-2 rounded-xl bg-slate-950/60 border border-white/5 p-2.5"><div class="flex-1 min-w-[200px]"><div class="text-sm font-bold text-slate-100">🔗 Alias de pseudos</div><div class="text-[11px] text-slate-400">Regrouper les stats d'un joueur (ou les tiennes) qui a changé de pseudo · ${Object.keys(AL).length} groupe(s)</div></div><button data-alopen class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-sm font-bold">Gérer</button></div>`); } catch (e) { } return r; }; window.uxSetOpen = uxSetOpen; } catch (e) { console.error('alias set', e); }
+    // fiche joueur : bouton « Fusionner »
+    try { const _fh2 = fiHtml; fiHtml = function (p) { const r = _fh2.apply(this, arguments); const b = `<button data-alfu="${esc(p)}" class="min-h-[44px] px-3 rounded-xl bg-slate-800 text-xs font-bold" title="Regrouper avec un autre pseudo du même joueur">🔗 Fusionner${(AL[p] || []).length ? ' (' + AL[p].length + ')' : ''}</button>`; return typeof r === 'string' && r.includes('<button data-finote') ? r.replace('<button data-finote', b + '<button data-finote') : r; }; window.fiHtml = fiHtml; } catch (e) { console.error('alias fi', e); }
+    window.alInfo = () => ({ groups: AL, hit: alHit, conflicts: alConf });
+})();
+
+/* ===== sec159 : règles Reg / Fish réglables (Nitro et classique), tournois du jeu analysé, classement forcé ===== */
+(function () {
+    const RF_DEF = {
+        nitro: { regT: 6, probT: 3, probPfr: 30, probLimp: 10, fishLimpAdd: 3, fishLimpMin: 15, fishVpipAdd: 12, fishPfrAdd: 8, minHands: 10 },
+        classic: { regT: 6, probT: 3, probPfr: 25, probLimp: 15, fishLimpAdd: 3, fishLimpMin: 20, fishVpipAdd: 12, fishPfrAdd: 8, minHands: 10 }
+    };
+    const RF_LAB = [['regT', 'Reg : tournois contre toi (au moins)', ''], ['probT', 'Reg probable : tournois (au moins)', ''], ['probPfr', 'Reg probable : PFR mini', '%'], ['probLimp', 'Reg probable : limp maxi', '%'],
+        ['fishLimpAdd', 'Profil fish : limp au-dessus de la moyenne du field de', 'pts'], ['fishLimpMin', 'Profil fish : limp mini de toute façon', '%'], ['fishVpipAdd', 'Profil fish : VPIP au-dessus de la moyenne de', 'pts'], ['fishPfrAdd', '… sans PFR au-dessus de la moyenne de', 'pts'], ['minHands', 'Mains minimum pour classer un joueur', '']];
+    let RF = JSON.parse(JSON.stringify(RF_DEF)), RFF = {};
+    (async () => { try { const v = await localforage.getItem('rf_cfg'); if (v) RF = { nitro: { ...RF_DEF.nitro, ...(v.nitro || {}) }, classic: { ...RF_DEF.classic, ...(v.classic || {}) } }; const f = await localforage.getItem('rf_force'); if (f) RFF = f; } catch (e) { } })();
+    // jeu de règles utilisé : celui du jeu analysé ; « Tous les Expresso » = le jeu majoritaire de ta base
+    let _maj = null;
+    function rfKind() { try { if (SPF === 'nitro') return 'nitro'; if (SPF === 'classic') return 'classic'; const k = allParsedHands.length; if (!_maj || _maj.k !== k) { let n = 0, c = 0; for (let i = 0; i < allParsedHands.length; i += 7) { const nm = allParsedHands[i].name || ''; if (!/expresso/i.test(nm)) continue; if (/nitro/i.test(nm)) n++; else c++; } _maj = { k, v: c > n ? 'classic' : 'nitro' }; } return _maj.v; } catch (e) { return 'nitro'; } }
+    window.rfKind = rfKind;
+    // tournois contre toi, comptés sur le jeu analysé (et plus seulement sur le Nitro)
+    let _sp = null;
+    function rfSpins() { const key = allParsedHands.length + '|' + (typeof SPF !== 'undefined' ? SPF : ''); if (_sp && _sp.key === key) return _sp.m; const m = new Map();
+        for (const h of allParsedHands) { if (!h || !(h.buyin > 0)) continue; if (typeof spinOk === 'function' && !spinOk(h)) continue; const t = h.tid || h.id; for (const p of h.players) { let s = m.get(p); if (!s) m.set(p, s = new Set()); s.add(t); } }
+        const o = new Map(); m.forEach((s, p) => o.set(p, s.size)); _sp = { key, m: o }; return o; }
+    window.rfSpins = rfSpins;
+    try { const _bp = buildProfiles; buildProfiles = function () { const P = _bp.apply(this, arguments); if (P && !P.__rf) { try { const S = rfSpins(); Object.keys(P).forEach(p => { const o = P[p]; if (o && typeof o === 'object') { o.sp = S.get(p) || 0; Object.defineProperty(o, 'pn', { value: p, enumerable: false, configurable: true }); } }); Object.defineProperty(P, '__rf', { value: true, enumerable: false }); } catch (e) { console.error('rf spins', e); } } return P; }; window.buildProfiles = buildProfiles; } catch (e) { console.error('rf bp', e); }
+    function rfBase(o, avg, c) { const n = Math.max(1, o.n), v = 100 * o.vpip / n, pf = 100 * o.pfr / n, l = 100 * o.limp / n, sp = o.sp || 0;
+        const fishy = l > Math.max(c.fishLimpMin, (avg.limp || 0) + c.fishLimpAdd) || (v > (avg.vpip || 0) + c.fishVpipAdd && pf < (avg.pfr || 0) + c.fishPfrAdd);
+        if (sp >= c.regT) return fishy ? 'Fish' : 'Reg';
+        if (sp >= c.probT && pf >= c.probPfr && l <= c.probLimp && !fishy) return 'Reg';
+        return 'Fish'; }
+    window.rfBase = rfBase;
+    try { const _to = tagsOf; tagsOf = function (o, avg) { const t = _to.apply(this, arguments); try { if (!t || !t.length || t[0] === '?' || !o) return t; const c = RF[rfKind()];
+            if (o.n < c.minHands) return ['?']; const f = o.pn && RFF[o.pn]; t[0] = f || rfBase(o, avg, c); } catch (e) { } return t; }; window.tagsOf = tagsOf; } catch (e) { console.error('rf tags', e); }
+    // texte d'explication sous les profils
+    function rfNote() { const el = document.getElementById('nvRegNote'); if (!el) return; const k = rfKind(), c = RF[k];
+        el.innerHTML = `Reg / Fish (règles ${k === 'nitro' ? 'Nitro' : 'Expresso classique'}, réglables dans ⚙ Réglages) : <b>Reg</b> = au moins ${c.regT} tournois contre toi dans le jeu analysé (ou ${c.probT} à ${c.regT - 1} avec PFR ≥ ${c.probPfr} % et limp ≤ ${c.probLimp} %), sans profil de fish ; <b>Fish</b> = les autres joueurs vus au moins ${c.minHands} mains. Profil de fish : limp > ${c.fishLimpMin} % ou > moyenne + ${c.fishLimpAdd} pts, ou VPIP > moyenne + ${c.fishVpipAdd} pts sans PFR > moyenne + ${c.fishPfrAdd} pts. Tu peux forcer Reg ou Fish dans la fiche d'un joueur.`; }
+    document.addEventListener('click', () => setTimeout(rfNote, 120), true);
+    function rfSoft() { try { profCache = null; } catch (e) { } try { _fa = null; } catch (e) { } try { _seg = null; } catch (e) { } try { _sp = null; } catch (e) { } try { triggerAnalysis(); } catch (e) { } }
+    // ---------- aperçu : combien de Reg / Fish, et ton résultat contre chacun ----------
+    function rfPreview(c) { const hero = playerSelect && playerSelect.value; if (!hero) return null; const P = buildProfiles(), av = fAvg(hero), R = { Reg: { n: 0, h: 0, cn: 0, cs: 0, L: [] }, Fish: { n: 0, h: 0, cn: 0, cs: 0, L: [] } };
+        Object.keys(P).forEach(p => { if (p === hero) return; const o = P[p]; if (!o || o.n < c.minHands) return; const t = RFF[p] || rfBase(o, av, c), r = R[t]; if (!r) return; r.n++; r.h += o.n; let cv = null; try { cv = fiCev(p); } catch (e) { } if (cv && cv.n) { r.cn += cv.n; r.cs += cv.per100 * cv.n; } r.L.push([p, o.n, cv]); });
+        Object.values(R).forEach(r => r.L.sort((a, b) => b[1] - a[1])); return R; }
+    let RFD = null, rfPrevUp = () => { };
+    function rfOpen() { RFD = JSON.parse(JSON.stringify(RF)); rfPaint(rfKind()); }
+    window.rfOpen = rfOpen;
+    function rfPaint(k) {
+        const c = RFD[k];
+        const prev = () => { const Rv = rfPreview(RFD[k]); return Rv ? card('Reg', Rv.Reg, 'text-sky-300') + card('Fish', Rv.Fish, 'text-amber-300') : '<div class="text-xs text-slate-500">Choisis ton pseudo pour voir l\'aperçu.</div>'; };
+        rfPrevUp = () => { const el = document.getElementById('rfPrev'); if (el) el.innerHTML = prev(); };
+        const card = (t, r, col) => r ? `<div class="rounded-xl bg-slate-950/60 border border-white/5 p-3"><div class="font-black ${col}">${t} : ${r.n} joueurs</div><div class="text-[11px] text-slate-400">${r.h} mains · ta cEV contre eux : <b class="${r.cn && r.cs / r.cn >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${r.cn ? (r.cs / r.cn >= 0 ? '+' : '') + (r.cs / r.cn).toFixed(1) : '–'} BB/100</b></div><div class="text-[11px] text-slate-300 mt-1">${r.L.slice(0, 8).map(([p, n, cv]) => `${esc(p)} <span class="text-slate-500">${n}${cv ? ' · ' + (cv.per100 >= 0 ? '+' : '') + cv.per100.toFixed(0) : ''}</span>`).join(' · ')}</div></div>` : '';
+        uxModal(`<div class="flex items-center justify-between mb-3 sticky top-0 bg-slate-900 py-1 z-10"><div class="font-black text-white text-lg">🏷️ Règles Reg / Fish</div><div class="flex gap-2"><button data-rfx="cancel" class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-sm font-bold">Annuler</button><button data-rfx="save" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-sm font-bold">Enregistrer</button></div></div>
+          <div class="flex gap-2 mb-3">${[['nitro', 'Nitro'], ['classic', 'Expresso classique']].map(([v, l]) => `<button data-rfk="${v}" class="min-h-[40px] px-4 rounded-xl text-sm font-bold ${v === k ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300'}">${l}</button>`).join('')}<span class="text-[11px] text-slate-500 self-center">Jeu analysé en ce moment : ${rfKind() === 'nitro' ? 'Nitro' : 'classique'}</span></div>
+          <div class="grid gap-2 sm:grid-cols-2">${RF_LAB.map(([f, l, u]) => `<label class="flex items-center gap-2 rounded-xl bg-slate-950/60 border border-white/5 p-2 text-xs text-slate-300"><span class="flex-1">${l}</span><input data-rff="${k}|${f}" type="number" min="${f === 'minHands' ? 10 : 0}" max="100" step="1" value="${c[f]}" class="sel w-20 min-h-[40px] text-center"> <span class="w-6 text-slate-500">${u}</span></label>`).join('')}</div>
+          <div class="flex flex-wrap items-center gap-2 mt-3"><button data-rfx="def" class="min-h-[40px] px-3 rounded-lg bg-slate-800 text-xs">↺ Valeurs par défaut (${k === 'nitro' ? 'Nitro' : 'classique'})</button><span class="text-[11px] text-slate-500">L'aperçu se met à jour quand tu changes une valeur. « Tournois contre toi » = tournois du jeu analysé.</span></div>
+          <div class="mt-3 text-xs font-bold text-slate-300">Aperçu sur ta base${k !== rfKind() ? ' (avec ces règles appliquées à ce que tu analyses)' : ''}</div>
+          <div id="rfPrev" class="grid gap-2 sm:grid-cols-2 mt-1">${prev()}</div>
+          <div class="text-[11px] text-slate-500 mt-2">Repère : contre les vrais regs, ta cEV doit être nettement plus basse que contre les fish. Si un joueur gagnant reste Fish, baisse le nombre de tournois ou assouplis le profil « reg probable ». Les classements forcés à la main (fiche joueur) passent avant ces règles : ${Object.keys(RFF).length} joueur(s).</div>`, true);
+        const m = document.getElementById('uxModal'); if (m) m.dataset.rfk = k;
+    }
+    document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.rff || !RFD) return; const [k, f] = t.dataset.rff.split('|'); const v = +t.value; if (isFinite(v)) { RFD[k][f] = f === 'minHands' ? Math.max(10, v) : v; setTimeout(rfPrevUp, 0); } });
+    document.addEventListener('click', async e => {
+        const t = e.target.closest && e.target.closest('[data-rfx],[data-rfk],[data-rfopen],[data-rfset]'); if (!t) return;
+        if (t.dataset.rfopen !== undefined) { rfOpen(); return; }
+        if (t.dataset.rfk) { const kk = t.dataset.rfk; setTimeout(() => rfPaint(kk), 0); return; }
+        if (t.dataset.rfset) { const [p, v] = t.dataset.rfset.split('|'); if (v === 'auto') delete RFF[p]; else RFF[p] = v; try { await localforage.setItem('rf_force', RFF); } catch (x) { } rfSoft(); try { arcToast(v === 'auto' ? `${p} : classement automatique` : `${p} classé ${v}`); } catch (x) { } document.querySelectorAll(`[data-rfset^="${CSS.escape(p)}|"]`).forEach(b => b.classList.toggle('ring-2', b.dataset.rfset === p + '|' + v)); return; }
+        const a = t.dataset.rfx, k = (document.getElementById('uxModal') || {}).dataset ? document.getElementById('uxModal').dataset.rfk : 'nitro';
+        if (a === 'cancel') { uxClose(); return; }
+        if (a === 'def') { RFD[k] = { ...RF_DEF[k] }; setTimeout(() => rfPaint(k), 0); return; }
+        if (a === 'save') { RF = JSON.parse(JSON.stringify(RFD)); try { await localforage.setItem('rf_cfg', RF); } catch (x) { } uxClose(); rfSoft(); try { arcToast('Règles Reg / Fish enregistrées'); } catch (x) { } }
+    });
+    // ⚙ Réglages
+    try { const _so = uxSetOpen; uxSetOpen = function () { const r = _so.apply(this, arguments); try { const m = document.getElementById('uxModal'), box = m && m.querySelector('.space-y-2'); if (box) box.insertAdjacentHTML('afterbegin', `<div class="flex flex-wrap items-center gap-2 rounded-xl bg-slate-950/60 border border-white/5 p-2.5"><div class="flex-1 min-w-[200px]"><div class="text-sm font-bold text-slate-100">🏷️ Règles Reg / Fish</div><div class="text-[11px] text-slate-400">Seuils pour classer les adversaires, un jeu de règles pour le Nitro et un pour le classique, avec aperçu</div></div><button data-rfopen class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-sm font-bold">Régler</button></div>`); } catch (e) { } return r; }; window.uxSetOpen = uxSetOpen; } catch (e) { console.error('rf set', e); }
+    // fiche joueur : forcer Reg / Fish
+    try { const _fh3 = fiHtml; fiHtml = function (p) { const r = _fh3.apply(this, arguments); const cur = RFF[p] || 'auto'; const B = (v, l) => `<button data-rfset="${esc(p)}|${v}" class="min-h-[44px] px-3 rounded-xl bg-slate-800 text-xs font-bold ${cur === v ? 'ring-2 ring-indigo-400' : ''}">${l}</button>`;
+        const b = `<span class="inline-flex gap-1 items-center"><span class="text-[11px] text-slate-500">Classement :</span>${B('auto', 'Auto')}${B('Reg', 'Reg')}${B('Fish', 'Fish')}</span>`; return typeof r === 'string' && r.includes('<button data-finote') ? r.replace('<button data-finote', b + '<button data-finote') : r; }; window.fiHtml = fiHtml; } catch (e) { console.error('rf fi', e); }
+    try { const _bx = bkExtra; bkExtra = async function () { const o = await _bx.apply(this, arguments); for (const k of ['rf_cfg', 'rf_force']) { try { const v = await localforage.getItem(k); if (v) o[k] = v; } catch (e) { } } return o; }; window.bkExtra = bkExtra; } catch (e) { }
+})();
+
+/* ===== sec160 : tags adaptés à l'Expresso classique
+   1) tags de comportement : tranches de profondeur 12-16 / 16-20 / 20+ en classique (au lieu de « 12+ »)
+   2) tags à seuil fixe (profils coach, nouvelles stats, tags perso) : seuils exprimés par rapport à la moyenne du field analysé
+   3) Maniaque : aussi au-dessus de 17 BB (tapis d'entrée ≥ 15 %) ===== */
+(function () {
+    const isCl = () => { try { return SPF === 'classic'; } catch (e) { return false; } };
+    const effOf = (h, p) => { const bb = h.bb || (typeof bbOf === 'function' ? bbOf(h) : 0); if (!bb) return 0; const o = h.players.filter(q => q !== p).map(q => h.stacks[q] || 0); return Math.min(h.stacks[p] || 0, o.length ? Math.max(...o) : 0) / bb; };
+    const fBand = e => e <= 8 ? 0 : e <= 12 ? 1 : e <= 16 ? 2 : e <= 20 ? 3 : 4;
+    // ---- 1. table fine (T2) construite en classique seulement ----
+    try { const _xa = xsAugment; xsAugment = function (P) { const r = _xa.apply(this, arguments); try { if (isCl()) { depHands().forEach(h => { if (h.buyin === 0 || h.players.length > 3) return; let ev = []; try { ev = xsEvents(h); } catch (e) { } if (!ev.length) return; const E = {};
+                    ev.forEach(e => { const o = P[e.p]; if (!o) return; const b = e.b < 2 ? e.b : fBand(E[e.p] != null ? E[e.p] : (E[e.p] = effOf(h, e.p))); const T = o.T2 || (Object.defineProperty(o, 'T2', { value: {}, enumerable: false, writable: true }), o.T2), k = e.ctx + '|' + e.fmt + '|' + e.pos + '|' + b, t = T[k] || (T[k] = { n: 0 }); t.n++; t[e.act] = (t[e.act] || 0) + 1; }); }); } } catch (e) { console.error('s160 T2', e); } return r; }; window.xsAugment = xsAugment; } catch (e) { console.error('s160 xsA', e); }
+    let _ft2 = null;
+    function fieldT2() { const PR = buildProfiles(); if (_ft2 && _ft2.pc === profCache) return _ft2.v; const hero = playerSelect.value, F = {}; Object.keys(PR).forEach(p => { if (p === hero) return; const T = PR[p].T2 || {}; for (const key in T) { const t = F[key] || (F[key] = { n: 0 }); for (const a in T[key]) t[a] = (t[a] || 0) + T[key][a]; } }); _ft2 = { pc: profCache, v: F }; return F; }
+    try { const _tz = tgZpre; tgZpre = function (o, ctxs, acts, fmt) { if (!isCl() || !o || !o.T2) return _tz.apply(this, arguments); const FT = fieldT2(); let n = 0, k = 0, E = 0, V = 0;
+            for (const key in o.T2) { const [ctx, kf] = key.split('|'); if (!ctxs.includes(ctx) || (fmt && kf !== fmt)) continue; const t = o.T2[key], f = FT[key]; if (!f || f.n < 15) continue; const pf = Math.min(.98, Math.max(.02, acts.reduce((x, a) => x + (f[a] || 0), 0) / f.n)); n += t.n; k += acts.reduce((x, a) => x + (t[a] || 0), 0); E += t.n * pf; V += t.n * pf * (1 - pf); }
+            return { n, k, E, V }; }; window.tgZpre = tgZpre; } catch (e) { console.error('s160 tgZ', e); }
+
+    // ---- 2. tags à seuil : décalage par la différence entre le field analysé (classique) et le field Nitro de référence ----
+    let REF = null, REFk = '', refBusy = false, TGREL = true, TGGAME = null;
+    (async () => { try { const v = await localforage.getItem('tg_rel'); if (v === false) TGREL = false; TGGAME = await localforage.getItem('tg_game'); } catch (e) { } })();
+    // jeu sur lequel les seuils ont été calés : noté quand des tags à seuil sont ajoutés ; sinon le jeu majoritaire de la base
+    const kindNow = () => { try { return SPF === 'nitro' ? 'nitro' : SPF === 'classic' ? 'classic' : rfKind(); } catch (e) { return 'nitro'; } };
+    const tgGame = () => TGGAME || (() => { try { const s0 = SPF; let n = 0, c = 0; for (let i = 0; i < allParsedHands.length; i += 7) { const nm = allParsedHands[i].name || ''; if (/nitro/i.test(nm)) n++; else if (/expresso/i.test(nm)) c++; } return c > n ? 'classic' : 'nitro'; } catch (e) { return 'nitro'; } })();
+    try { const _si = localforage.setItem.bind(localforage), _gi = localforage.getItem.bind(localforage);
+        localforage.setItem = function (k, v) { if (k === 'tags' && Array.isArray(v)) return (async () => { try { const old = await _gi('tags'); if (v.length > (Array.isArray(old) ? old.length : 0)) { TGGAME = kindNow(); await _si('tg_game', TGGAME); } } catch (e) { } return _si(k, v); })(); return _si.apply(null, arguments); }; } catch (e) { console.error('s160 lf', e); }
+    window.tgGame = () => tgGame(); window.tgSetGame = g => { TGGAME = g; try { _tg2C.clear(); _seg = null; } catch (e) { } };
+    function curAvg(avg) { let x = {}; try { x = xAvg(); } catch (e) { } return { ...x, ...(avg || {}) }; }
+    function refCompute() { // moyenne du field Nitro (seuils calibrés dessus), calculée hors de toute autre analyse
+        if (refBusy) return; const hero = playerSelect && playerSelect.value; if (!hero) return; const key = hero + '|' + allParsedHands.length; if (REFk === key) return;
+        if (!allParsedHands.some(h => /nitro/i.test(h.name || ''))) { REF = null; REFk = key; return; }
+        refBusy = true; const s0 = SPF; let a = null;
+        try { SPF = 'nitro'; profCache = null; try { _fa = null; } catch (e) { } try { _xa = null; } catch (e) { } try { _dH = null; } catch (e) { } a = curAvg(fAvg(hero)); }
+        catch (e) { console.error('s160 ref', e); }
+        finally { SPF = s0; profCache = null; try { _fa = null; } catch (e) { } try { _xa = null; } catch (e) { } try { _dH = null; } catch (e) { } try { _tg2C.clear(); } catch (e) { } try { _seg = null; } catch (e) { } refBusy = false; }
+        REF = a; REFk = key; }
+    window.tgRefInfo = () => ({ REF, on: TGREL });
+    let _cur = null;
+    try { const _ta = tgAdjS; tgAdjS = function (o, s, avg) { const r = _ta.apply(this, arguments); try { if (!TGREL || !isCl() || !REF || refBusy || tgGame() !== 'nitro') return r; if (!_cur || _cur.pc !== profCache) _cur = { pc: profCache, a: curAvg(avg) }; const C = _cur.a, out = { ...r };
+                for (const k in out) { if (typeof out[k] === 'number' && typeof C[k] === 'number' && typeof REF[k] === 'number') out[k] = Math.max(0, Math.min(100, out[k] - (C[k] - REF[k]))); } return out; } catch (e) { return r; } }; window.tgAdjS = tgAdjS; } catch (e) { console.error('s160 adj', e); }
+    function refMaybe() { if (!isCl()) return; const hero = playerSelect && playerSelect.value; if (!hero || REFk === hero + '|' + allParsedHands.length) return; setTimeout(() => { refCompute(); try { triggerAnalysis(); } catch (e) { } }, 50); }
+    document.addEventListener('change', e => { if (e.target && (e.target.id === 'spfSel' || e.target.id === 'playerSelect')) setTimeout(refMaybe, 300); });
+    window.addEventListener('load', () => setTimeout(refMaybe, 5000));
+    try { const _us = updateSelectFilters; updateSelectFilters = function () { const r = _us.apply(this, arguments); REFk = ''; setTimeout(refMaybe, 2000); return r; }; window.updateSelectFilters = updateSelectFilters; } catch (e) { }
+
+    // ---- 3. Maniaque au-dessus de 17 BB ----
+    try { const _b0 = buildProfiles0; buildProfiles0 = function () { const P = _b0.apply(this, arguments);
+            try { depHands().forEach(h => { if (!h || h.buyin === 0) return; const pl = h.players, n = pl.length; if (n < 2 || n > 3 || !h.preflop) return; let sb = null, bb = null; (h.blinds || []).forEach(l => { let m = /^(.+?) posts small blind/.exec(l); if (m) sb = m[1]; m = /^(.+?) posts big blind/.exec(l); if (m) bb = m[1]; }); if (!sb || !bb) return;
+                    const A = []; for (const l of h.preflop) { const m = /^(.+?) (folds|checks|calls|bets|raises)(?: (\d+))?(?: to (\d+))?( and is all-in)?/.exec(l); if (m) A.push([m[1], m[2], +(m[4] || m[3] || 0), !!m[5]]); } if (!A.length) return;
+                    let a = null; if (n === 3) { const btn = pl.find(p => p !== sb && p !== bb); if (A[0][0] === btn) a = A[0]; else if (A[0][1] === 'folds' && A[1] && A[1][0] === sb) a = A[1]; } else if (A[0][0] === sb) a = A[0];
+                    if (!a) return; const st = h.stacks, Eb = Math.min(...pl.map(q => st[q] || 0)) / (h.bb || 1), o = P[a[0]]; if (!o || Eb <= 17.5) return;
+                    o.mzN2 = (o.mzN2 || 0) + 1; if (a[1] === 'raises' && (a[3] || a[2] >= .9 * (st[a[0]] || 1e9))) o.mzJ2 = (o.mzJ2 || 0) + 1; }); } catch (e) { console.error('s160 man', e); }
+            return P; }; window.buildProfiles0 = buildProfiles0; } catch (e) { console.error('s160 b0', e); }
+    try { const _sa = spAuto; window.spAuto = spAuto = function (o) { const r = _sa.apply(this, arguments); try { if (r && o && !r.man) { const N = o.mzN2 || 0, J = o.mzJ2 || 0, rt = N ? 100 * J / N : 0;
+                    if (N >= 15 && rt >= 15) { r.man = 1; r.why.push(`Maniaque : tapis ${Math.round(rt)} % en premier au-dessus de 17 BB (${J}/${N})`); }
+                    else if (N >= 8 && N < 15 && rt >= 15) r.tend.push(`tendance maniaque > 17 BB ${Math.round(rt)} % (${J}/${N})`); } } catch (e) { } return r; }; } catch (e) { console.error('s160 spAuto', e); }
+
+    // ---- réglage dans le panneau Règles Reg / Fish ----
+    document.addEventListener('click', () => setTimeout(() => { const m = document.getElementById('uxModal'); if (!m || !m.dataset.rfk || document.getElementById('tgRelBox')) return; const host = m.querySelector('#rfPrev'); if (!host) return;
+        const R = REF, C = R ? curAvg(fAvg(playerSelect.value)) : null, d = k => C && typeof C[k] === 'number' && typeof R[k] === 'number' ? (C[k] - R[k] >= 0 ? '+' : '') + (C[k] - R[k]).toFixed(0) : '–';
+        host.insertAdjacentHTML('afterend', `<div id="tgRelBox" class="mt-3 rounded-xl bg-slate-950/60 border border-white/5 p-3 text-xs text-slate-300"><label class="flex items-center gap-2 font-bold"><input id="tgRelChk" type="checkbox" class="w-5 h-5" ${TGREL ? 'checked' : ''}> Adapter les tags à seuil (profils coach, nouvelles stats, tags perso) au field classique</label>
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-slate-400">Tes tags à seuil ont été calés sur le field : <select id="tgGameSel" class="sel min-h-[36px] text-xs"><option value="nitro" ${tgGame() === 'nitro' ? 'selected' : ''}>Nitro</option><option value="classic" ${tgGame() === 'classic' ? 'selected' : ''}>Expresso classique</option></select></div>
+          <div class="text-[11px] text-slate-400 mt-1">${tgGame() === 'nitro' ? (R ? `En classique, leurs seuils sont décalés de l'écart entre les deux fields (un tag « fold au min-raise > 52 % » devient « > 52 % + écart »). Écarts actuels (classique − Nitro) : VPIP ${d('vpip')} · PFR ${d('pfr')} · limp ${d('limp')} · fold au min-raise ${d('f2m')} · BB iso vs limp ${d('bblRz')} · open shove 12+ ${d('osv18')} pts.` : 'Pas assez de mains Nitro dans ta base pour mesurer l\'écart : les seuils restent tels quels.') : 'Ils ont été calés sur le field classique : pas de décalage en classique.'}</div>
+          <div class="text-[11px] text-slate-400 mt-1">Les tags de comportement (Min-raiseur, Shoveur, Lâche le min-raise…) se comparent déjà au field analysé ; en classique ils utilisent les tranches 12-16 / 16-20 / 20+ BB. Le tag Maniaque compte aussi le tapis d'entrée au-dessus de 17 BB (≥ 15 %).</div></div>`);
+        const gs = document.getElementById('tgGameSel'); if (gs) gs.addEventListener('change', async () => { TGGAME = gs.value; try { await localforage.setItem('tg_game', TGGAME); } catch (e) { } try { _tg2C.clear(); _seg = null; triggerAnalysis(); } catch (e) { } const b = document.getElementById('tgRelBox'); if (b) b.remove(); document.body.click(); });
+        const ch = document.getElementById('tgRelChk'); if (ch) ch.addEventListener('change', async () => { TGREL = ch.checked; try { await localforage.setItem('tg_rel', TGREL); } catch (e) { } try { _tg2C.clear(); _seg = null; triggerAnalysis(); } catch (e) { } }); }, 150), true);
+})();
+
+</script>
+
+<script>
+/* ===== VERSION LITE : écrans gardés, le reste masqué ===== */
+(function () {
+  const KEEP = ['hud', 'auto', 'spins', 'hands', 'lfx', 'leaks', 'field', 'plan', 'vh', 'pf', 'train', 'arcade'];
   const ALL = [...document.querySelectorAll('section[id^="tab-"]')].map(e => e.id.slice(4));
   const OFF = ALL.filter(t => !KEEP.includes(t));
-  document.head.insertAdjacentHTML('beforeend', '<style>' + OFF.map(t => `.tab-btn[data-tab="${t}"],#tab-${t}`).join(',') + ',#uxPend,#uxPins,[data-uxlab],#navExp,.tr-hub[data-hub="arcade"],.tr-hub[data-hub="coach"],#trArc,#trCoach,#nvBox,#gdBtn,#gdPanel{display:none!important}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>' + OFF.map(t => `.tab-btn[data-tab="${t}"],#tab-${t}`).join(',') + ',#uxPend,#uxPins,[data-uxlab],#navExp,#nvBox,#gdBtn,#gdPanel{display:none!important}</style>');
   try { const _st = showTab; showTab = function (t) { if (OFF.includes(t)) { try { arcToast('Pas disponible dans la version Lite'); } catch (e) { } return; } return _st.apply(this, arguments); }; window.showTab = showTab; } catch (e) { console.error('lite showTab', e); }
   try { const _us = uxScreens; uxScreens = function () { return _us.apply(this, arguments).filter(s => !String(s.k).startsWith('lab:') && KEEP.includes(String(s.k))); }; } catch (e) { }
   try { UX_PINS.length = 0; } catch (e) { }
